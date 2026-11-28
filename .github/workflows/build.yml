@@ -43,11 +43,32 @@ jobs:
       - name: Ferramentas de empacotamento (rpm, pacman)
         run: sudo apt-get update && sudo apt-get install -y rpm libarchive-tools
       - run: npm install --no-audit --no-fund
+      - name: Gerar HTML
+        run: node scripts/build-html.mjs
       - name: Construir deb, rpm, pacman, AppImage e tar.gz
-        run: npm run dist
+        shell: bash
+        run: |
+          fail=0
+          for t in deb rpm pacman AppImage tar.gz; do
+            echo "::group::$t"
+            if npx electron-builder --linux "$t" --publish never > "build-$t.log" 2>&1; then
+              echo "$t: OK"
+            else
+              fail=1
+              echo "$t: FALHOU"
+              # anotações públicas com o fim do registo (visíveis sem sessão)
+              tail -n 25 "build-$t.log" | sed 's/%/%25/g' | while IFS= read -r l; do echo "::error title=$t::$l"; done
+            fi
+            cat "build-$t.log"
+            echo "::endgroup::"
+          done
+          ls -la release || true
+          exit $fail
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: gt1000-editor-linux
+          if-no-files-found: ignore
           path: |
             release/*.deb
             release/*.rpm
