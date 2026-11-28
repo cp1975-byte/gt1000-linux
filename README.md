@@ -62,7 +62,7 @@ make deb           # ou: make rpm | make pacman | make appimage | make packages 
 make arch          # pacote nativo Arch via makepkg
 ```
 
-Os pacotes ficam em `release/`. Para gerar o `.rpm` é preciso o `rpmbuild` (pacote `rpm`), e para o `.pacman` é preciso o `bsdtar` (pacote `libarchive-tools`).
+Os pacotes ficam em `release/`. Para gerar o `.rpm` é preciso o `rpmbuild` (pacote `rpm-build` no Fedora, `rpm` no Debian/Ubuntu); o `.rpm` é feito com um spec próprio em `packaging/rpm/`, e para o `.pacman` é preciso o `bsdtar` (pacote `libarchive-tools`).
 
 ### Publicar uma versão
 

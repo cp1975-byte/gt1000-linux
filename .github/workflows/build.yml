@@ -94,15 +94,14 @@ jobs:
         run: dnf install -y nodejs npm rpm-build git libxcrypt-compat findutils
       - uses: actions/checkout@v4
       - run: npm install --no-audit --no-fund
-      - name: Construir rpm (x64 e arm64)
+      - name: Construir rpm (x86_64 e aarch64, spec próprio)
         shell: bash
         run: |
-          node scripts/build-html.mjs
-          if ! npx electron-builder --linux rpm --publish never > build-rpm.log 2>&1; then
-            grep -iE "error|erro|failed|not found|No such" build-rpm.log | tail -n 30 | sed 's/%/%25/g' | while IFS= read -r l; do echo "::error title=rpm::$l"; done
+          if ! packaging/rpm/build-rpm.sh > build-rpm.log 2>&1; then
+            grep -iE "error|erro|failed|not found|No such|Bad|Installed \(but" build-rpm.log | tail -n 30 | sed 's/%/%25/g' | while IFS= read -r l; do echo "::error title=rpm::$l"; done
             cat build-rpm.log; exit 1
           fi
-          cat build-rpm.log; ls -la release
+          cat build-rpm.log
       - uses: actions/upload-artifact@v4
         with:
           name: gt1000-editor-rpm

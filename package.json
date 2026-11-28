@@ -15,9 +15,9 @@
     "build:html": "node scripts/build-html.mjs",
     "test": "node tests/check-map.mjs",
     "start": "npm run build:html && electron .",
-    "dist": "npm run build:html && electron-builder --linux --publish never",
+    "dist": "npm run build:html && electron-builder --linux --publish never && packaging/rpm/build-rpm.sh",
     "dist:deb": "npm run build:html && electron-builder --linux deb --publish never",
-    "dist:rpm": "npm run build:html && electron-builder --linux rpm --publish never",
+    "dist:rpm": "packaging/rpm/build-rpm.sh",
     "dist:pacman": "npm run build:html && electron-builder --linux pacman --publish never",
     "dist:appimage": "npm run build:html && electron-builder --linux AppImage --publish never"
   },
@@ -41,7 +41,6 @@
     "linux": {
       "target": [
         { "target": "deb", "arch": ["x64", "arm64"] },
-        { "target": "rpm", "arch": ["x64", "arm64"] },
         { "target": "pacman", "arch": ["x64"] },
         { "target": "AppImage", "arch": ["x64", "arm64"] },
         { "target": "tar.gz", "arch": ["x64", "arm64"] }
@@ -56,8 +55,6 @@
     "deb": {
       "priority": "optional"
     },
-    "rpm": {
-      "fpm": ["--rpm-rpmbuild-define=_build_id_links none"]
-    }
+    "rpm": {}
   }
 }
