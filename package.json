@@ -3,7 +3,7 @@
   "productName": "GT-1000 Editor",
   "version": "0.1.0",
   "description": "Editor livre para BOSS GT-1000 / GT-1000CORE em Linux (MIDI SysEx)",
-  "homepage": "https://github.com/OWNER/gt1000-editor",
+  "homepage": "https://github.com/cp1975-byte/gt1000-editor",
   "license": "MIT",
   "author": {
     "name": "GT-1000 Editor contributors",

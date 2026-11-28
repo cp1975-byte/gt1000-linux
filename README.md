@@ -55,7 +55,7 @@ Há pacotes para x64 e arm64; o `.pacman` é só x64.
 Precisas de Node.js 18 ou mais recente.
 
 ```sh
-git clone https://github.com/OWNER/gt1000-editor && cd gt1000-editor
+git clone https://github.com/cp1975-byte/gt1000-editor && cd gt1000-editor
 make test          # gera dist/gt1000-editor.html e verifica o mapa de parâmetros
 make run           # abre a app (Electron)
 make deb           # ou: make rpm | make pacman | make appimage | make packages (todos)

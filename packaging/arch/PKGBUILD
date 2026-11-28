@@ -6,13 +6,13 @@ pkgver=0.1.0
 pkgrel=1
 pkgdesc="Editor livre para BOSS GT-1000 / GT-1000CORE (MIDI SysEx)"
 arch=('any')
-url="https://github.com/OWNER/gt1000-editor"
+url="https://github.com/cp1975-byte/gt1000-editor"
 license=('MIT')
 depends=('electron' 'alsa-lib')
 makedepends=('nodejs')
 optdepends=('alsa-utils: para listar portas MIDI com amidi -l')
 # Por omissão constrói a partir deste repositório (makepkg dentro de packaging/arch).
-# Para publicar no AUR, descomenta as duas linhas seguintes (e ajusta OWNER no url):
+# Para publicar no AUR, descomenta as duas linhas seguintes (e confirma o url):
 #source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
 #sha256sums=('SKIP')
 
