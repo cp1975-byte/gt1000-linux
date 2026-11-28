@@ -1,0 +1,129 @@
+#!/usr/bin/env python3
+"""Teste de ponta a ponta: abre dist/gt1000-editor.html no Chromium com um Web MIDI
+simulado (o simulador de GT-1000 incluído no próprio editor) e verifica as mensagens
+SysEx que chegam à "pedaleira".
+
+Requer:  pip install playwright && python -m playwright install chromium
+Uso:     node scripts/build-html.mjs && python tests/e2e_test.py
+Variável opcional CHROME=/caminho/para/chrome para usar um navegador do sistema.
+"""
+import asyncio, os, pathlib, tempfile
+from playwright.async_api import async_playwright
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+HTML = (ROOT / 'dist' / 'gt1000-editor.html').as_uri()
+
+# Web MIDI falso: duas portas "GT-1000" ligadas ao simulador (classe Sim do editor).
+MOCK = r"""
+(()=>{
+ const inp={id:'in1',name:'GT-1000 MIDI 1',type:'input',onmidimessage:null};
+ const inp2={id:'in2',name:'GT-1000 DAW CTRL',type:'input',onmidimessage:null};
+ const out={id:'out1',name:'GT-1000 MIDI 1',type:'output',send(m){
+   if(!window.__ms){window.__ms=new Sim();window.__ms.onmidimessage=e=>inp.onmidimessage&&inp.onmidimessage(e)}
+   window.__ms.send(Array.from(m)); }};
+ const out2={id:'out2',name:'GT-1000 DAW CTRL',type:'output',send(){}};
+ navigator.requestMIDIAccess=async(o)=>{ window.__sysex=!!(o&&o.sysex);
+   return {inputs:new Map([['in2',inp2],['in1',inp]]),outputs:new Map([['out2',out2],['out1',out]]),onstatechange:null}; };
+})();
+"""
+
+def addr(*b):
+    v = 0
+    for x in b: v = v * 128 + x
+    return v
+
+def check(cond, msg):
+    print(('ok   ' if cond else 'FALHA ') + msg)
+    if not cond: check.fails += 1
+check.fails = 0
+
+async def main():
+    tmp = pathlib.Path(tempfile.mkdtemp())
+    async with async_playwright() as p:
+        kw = {'args': ['--no-sandbox']}
+        if os.environ.get('CHROME'): kw['executable_path'] = os.environ['CHROME']
+        br = await p.chromium.launch(**kw)
+        ctx = await br.new_context(viewport={'width': 1400, 'height': 900}, accept_downloads=True)
+        await ctx.add_init_script(MOCK)
+        pg = await ctx.new_page()
+        errs = []
+        pg.on('pageerror', lambda e: errs.append(str(e)))
+        await pg.goto(HTML)
+        await pg.wait_for_timeout(300)
+        mem = lambda a: pg.evaluate(f'window.__ms.mem.get({a})')
+        status = lambda: pg.text_content('#status')
+
+        check(await pg.input_value('#inSel') == 'in1' and await pg.input_value('#outSel') == 'out1', 'portas GT-1000 escolhidas automaticamente')
+        check(await pg.evaluate('window.__sysex'), 'pede acesso MIDI com sysex')
+
+        await pg.click('#btnConnect')
+        await pg.wait_for_function("document.querySelector('#status').textContent.startsWith('Patch lido')", timeout=60000)
+        check('GT-1000' in await pg.text_content('#devname'), 'identificação (Identity Reply)')
+
+        await pg.click('.tile.sel .led'); await pg.wait_for_timeout(200)
+        check(await mem(addr(0x10, 0, 0x12, 0)) == 0, 'COMP SW desligado em 10 00 12 00')
+        await pg.select_option('#panel select', '3'); await pg.wait_for_timeout(200)
+        check(await mem(addr(0x10, 0, 0x12, 1)) == 3, 'COMP TYPE em 10 00 12 01')
+
+        await pg.click('.tile:has(.t:text-is("DLY1"))')
+        r = pg.locator('.prm:has(label:text-is("TIME")) input[type=range]')
+        await r.evaluate("e=>{e.value=1234;e.dispatchEvent(new Event('input'))}"); await pg.wait_for_timeout(200)
+        nib = [await mem(addr(0x10, 0, 0x1D, i)) for i in range(1, 5)]
+        check(nib == [0, 4, 13, 2], 'DELAY1 TIME=1234 em 4 nibbles')
+
+        await pg.click('.tile:has(.t:text-is("FX1"))')
+        await pg.select_option('.prm:has(label:text-is("FX1 TYPE")) select', '15'); await pg.wait_for_timeout(300)
+        check(await pg.text_content('#panel h3') == 'PITCH SHIFTER', 'FX1 → Pitch Shifter mostra o bloco certo')
+        await pg.select_option('.prm:has(label:text-is("FX1 TYPE")) select', '27'); await pg.wait_for_timeout(300)
+        check(await pg.text_content('#panel h3') == 'DEFRETTER BASS', 'FX1 → Defretter Bass (bloco de extensão)')
+
+        await pg.fill('#pname', 'TESTE LINUX'); await pg.press('#pname', 'Tab')
+        await pg.click('#btnWrite'); await pg.select_option('#dlg select', '7'); await pg.click('#dlgOk')
+        await pg.wait_for_function("/Gravado|verificação/.test(document.querySelector('#status').textContent)", timeout=60000)
+        check('verificado' in await status(), 'gravar em U02-3 e verificar')
+        ub = addr(0x20, 0, 0, 0) + 7 * 16384
+        check(await mem(ub + 0x900 + 1) == 3, 'dados gravados na memória de utilizador')
+
+        await pg.click('#btnNames')
+        await pg.wait_for_function("document.querySelector('#status').textContent==='Lista lida.'", timeout=120000)
+        await pg.click('#plist div:nth-child(3)')
+        await pg.wait_for_function("document.querySelector('#status').textContent.startsWith('Patch lido (U01-3')", timeout=60000)
+        check(await pg.input_value('#pname') == 'LEAD SOLO', 'selecionar patch na lista')
+        await pg.click('#plist div:nth-child(8)')
+        await pg.wait_for_function("document.querySelector('#status').textContent.startsWith('Patch lido (U02-3')", timeout=60000)
+        check(await pg.input_value('#pname') == 'TESTE LINUX', 'patch gravado volta a ser lido')
+
+        await pg.click('.tile:has(.t:text-is("CMP"))')
+        await pg.click('#chaintools button:nth-of-type(2)'); await pg.wait_for_timeout(600)
+        first = await pg.eval_on_selector_all('#chain .tile .t', 'e=>e.slice(0,2).map(x=>x.textContent)')
+        check(first == ['DS1', 'CMP'], 'mover bloco na cadeia')
+
+        async with pg.expect_download() as d: await pg.click('#btnSave')
+        jf = tmp / 'p.gt1000.json'; await (await d.value).save_as(jf)
+        async with pg.expect_download() as d: await pg.click('#btnSyx')
+        sf = tmp / 'p.syx'; await (await d.value).save_as(sf)
+        b = sf.read_bytes(); msgs = b.split(b'\xf7')[:-1]
+        check(all((128 - sum(m[8:-1]) % 128) % 128 == m[-1] for m in msgs), f'.syx com {len(msgs)} mensagens e checksums válidos')
+
+        await pg.fill('#pname', 'OUTRO'); await pg.press('#pname', 'Tab')
+        await pg.set_input_files('#file', str(jf)); await pg.wait_for_timeout(400)
+        if await pg.is_visible('#dlg'): await pg.click('#dlgNo')
+        check(await pg.input_value('#pname') == 'TESTE LINUX', 'abrir .gt1000.json')
+        await pg.fill('#pname', 'OUTRO'); await pg.press('#pname', 'Tab')
+        await pg.set_input_files('#file', str(sf)); await pg.wait_for_timeout(400)
+        if await pg.is_visible('#dlg'): await pg.click('#dlgNo')
+        check(await pg.input_value('#pname') == 'TESTE LINUX', 'abrir .syx')
+
+        for t in ['master', 'common', 'assign', 'adv']:
+            await pg.click(f'#tabs button[data-tab={t}]'); await pg.wait_for_timeout(150)
+            check(await pg.eval_on_selector_all('#panel .prm', 'e=>e.length') > 5, f'separador {t}')
+        await pg.click('#tabs button[data-tab=sys]'); await pg.click('#panel .ptools button'); await pg.wait_for_timeout(800)
+        check(await pg.eval_on_selector_all('#panel .prm', 'e=>e.length') > 5, 'separador sistema (ler da pedaleira)')
+
+        check(not errs, 'sem erros JavaScript' + ('' if not errs else ': ' + '; '.join(errs)))
+        await br.close()
+    if check.fails:
+        raise SystemExit(f'{check.fails} teste(s) falharam')
+    print('todos os testes passaram')
+
+asyncio.run(main())

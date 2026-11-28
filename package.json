@@ -1,0 +1,63 @@
+{
+  "name": "gt1000-editor",
+  "productName": "GT-1000 Editor",
+  "version": "0.1.0",
+  "description": "Editor livre para BOSS GT-1000 / GT-1000CORE em Linux (MIDI SysEx)",
+  "homepage": "https://github.com/OWNER/gt1000-editor",
+  "license": "MIT",
+  "author": {
+    "name": "GT-1000 Editor contributors",
+    "email": "gt1000-editor@users.noreply.github.com"
+  },
+  "main": "electron/main.js",
+  "private": true,
+  "scripts": {
+    "build:html": "node scripts/build-html.mjs",
+    "test": "node tests/check-map.mjs",
+    "start": "npm run build:html && electron .",
+    "dist": "npm run build:html && electron-builder --linux --publish never",
+    "dist:deb": "npm run build:html && electron-builder --linux deb --publish never",
+    "dist:rpm": "npm run build:html && electron-builder --linux rpm --publish never",
+    "dist:pacman": "npm run build:html && electron-builder --linux pacman --publish never",
+    "dist:appimage": "npm run build:html && electron-builder --linux AppImage --publish never"
+  },
+  "devDependencies": {
+    "electron": "^33.2.1",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "io.github.gt1000editor.GT1000Editor",
+    "productName": "GT-1000 Editor",
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "electron/**",
+      "dist/gt1000-editor.html",
+      "package.json"
+    ],
+    "artifactName": "${name}-${version}-${arch}.${ext}",
+    "linux": {
+      "target": [
+        { "target": "deb", "arch": ["x64", "arm64"] },
+        { "target": "rpm", "arch": ["x64", "arm64"] },
+        { "target": "pacman", "arch": ["x64"] },
+        { "target": "AppImage", "arch": ["x64", "arm64"] },
+        { "target": "tar.gz", "arch": ["x64", "arm64"] }
+      ],
+      "category": "Audio",
+      "icon": "build/icon.png",
+      "executableName": "gt1000-editor",
+      "synopsis": "Editor de patches para BOSS GT-1000 / GT-1000CORE",
+      "maintainer": "GT-1000 Editor contributors <gt1000-editor@users.noreply.github.com>",
+      "vendor": "GT-1000 Editor contributors"
+    },
+    "deb": {
+      "priority": "optional"
+    },
+    "rpm": {
+      "fpm": ["--rpm-rpmbuild-define=_build_id_links none"]
+    }
+  }
+}

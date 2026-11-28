@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GT-1000 Editor para Linux</title>
+<link rel="icon" href="data:,">
+<meta name="generator" content="gt1000-editor">
+<style>
+:root{--bg:#14161a;--bg2:#1c1f25;--bg3:#262a32;--line:#333844;--fg:#e6e8ec;--dim:#8b92a0;--acc:#f0a030;--ok:#3ccf7a;--err:#ef5a5a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.4 system-ui,-apple-system,"Segoe UI",Ubuntu,Cantarell,sans-serif;height:100vh;display:flex;flex-direction:column}
+button,select,input{font:inherit;color:inherit}
+button{background:var(--bg3);border:1px solid var(--line);border-radius:6px;padding:6px 11px;cursor:pointer}
+button:hover:not(:disabled){border-color:var(--acc)}
+button:disabled{opacity:.45;cursor:default}
+button.pri{background:var(--acc);color:#161616;border-color:var(--acc);font-weight:600}
+select,input[type=text],input[type=number]{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:5px 8px}
+header{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 14px;background:var(--bg2);border-bottom:1px solid var(--line)}
+header .brand{font-weight:700;letter-spacing:.04em;margin-right:6px}
+#inSel,#outSel{max-width:170px}
+header .brand small{color:var(--dim);font-weight:400;letter-spacing:0}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--err);display:inline-block;margin-right:6px}
+.dot.on{background:var(--ok)}
+.grp{display:flex;gap:6px;align-items:center}
+.sep{width:1px;align-self:stretch;background:var(--line);margin:0 4px}
+#pname{width:190px;font-family:ui-monospace,monospace;font-size:15px;letter-spacing:.05em}
+#main{flex:1;display:flex;min-height:0}
+aside{width:230px;border-right:1px solid var(--line);display:flex;flex-direction:column;background:var(--bg2)}
+aside .hd{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-bottom:1px solid var(--line)}
+#plist{overflow:auto;flex:1}
+#plist div{padding:4px 10px;cursor:pointer;font-family:ui-monospace,monospace;font-size:12.5px;white-space:nowrap;display:flex;gap:8px}
+#plist div span{color:var(--dim);width:50px;flex:none}
+#plist div:hover{background:var(--bg3)}
+#plist div.cur{background:#3a2e17;color:var(--acc)}
+#center{flex:1;display:flex;flex-direction:column;min-width:0}
+#chainwrap{padding:12px 14px 8px;border-bottom:1px solid var(--line);overflow-x:auto}
+#chain{display:flex;gap:6px;align-items:stretch;min-height:72px}
+.tile{flex:none;width:78px;border-radius:8px;border:1px solid var(--line);background:var(--bg3);padding:6px 6px 5px;cursor:pointer;display:flex;flex-direction:column;justify-content:space-between;position:relative;opacity:.55}
+.tile.on{opacity:1}
+.tile .t{font-weight:700;font-size:12px}
+.tile .s{font-size:10.5px;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tile .led{position:absolute;top:6px;right:6px;width:8px;height:8px;border-radius:50%;background:#444;border:none;padding:0}
+.tile.on .led{background:var(--c,var(--acc));box-shadow:0 0 6px var(--c,var(--acc))}
+.tile.sel{outline:2px solid var(--acc);outline-offset:1px}
+.tile{border-top:3px solid var(--c,#666)}
+.mk{flex:none;align-self:center;font-size:10px;color:var(--dim);padding:3px 5px;border:1px dashed var(--line);border-radius:5px;cursor:pointer;white-space:nowrap}
+.mk.sel{border-color:var(--acc);color:var(--acc)}
+#chaintools{display:flex;gap:6px;align-items:center;margin-top:8px;color:var(--dim);font-size:12px}
+#tabs{display:flex;gap:2px;padding:0 14px;border-bottom:1px solid var(--line);background:var(--bg2)}
+#tabs button{border:none;border-bottom:2px solid transparent;border-radius:0;background:none;padding:9px 12px;color:var(--dim)}
+#tabs button.act{color:var(--fg);border-bottom-color:var(--acc)}
+#panel{flex:1;overflow:auto;padding:14px 18px 30px}
+#panel h2{margin:0 0 4px;font-size:18px}
+#panel h3{margin:18px 0 8px;font-size:13px;color:var(--dim);text-transform:uppercase;letter-spacing:.06em}
+.ptools{display:flex;gap:8px;align-items:center;margin:8px 0 6px;flex-wrap:wrap}
+.params{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:8px 22px}
+.prm{display:grid;grid-template-columns:1fr 150px;gap:2px 10px;align-items:center;padding:6px 0;border-bottom:1px solid #22262d}
+.prm label{font-size:12.5px;color:#c5c9d2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.prm .v{text-align:right;font-family:ui-monospace,monospace;font-size:12.5px;color:var(--acc)}
+.prm input[type=range]{grid-column:1/3;width:100%;accent-color:var(--acc)}
+.prm select{grid-column:2;width:150px}
+.prm .sw{grid-column:2;justify-self:end}
+.prm.raw .v{color:var(--dim)}
+.prm small{grid-column:1/3;color:var(--dim);font-size:11px}
+.empty{color:var(--dim);padding:30px 0}
+footer{border-top:1px solid var(--line);background:#0f1114}
+footer .bar{display:flex;gap:10px;align-items:center;padding:5px 14px;font-size:12px;color:var(--dim)}
+#status{flex:1}
+#prog{width:180px;height:6px;background:var(--bg3);border-radius:3px;overflow:hidden;display:none}
+#prog i{display:block;height:100%;width:0;background:var(--acc)}
+#log{height:150px;overflow:auto;font:11.5px/1.35 ui-monospace,monospace;padding:4px 14px;color:#9aa3b2;display:none;white-space:pre}
+#log .o{color:#d8a24a}#log .i{color:#6cc3e8}#log .e{color:var(--err)}
+.toggle{position:relative;width:38px;height:20px;background:#3a3f4a;border-radius:10px;cursor:pointer;border:none;padding:0}
+.toggle::after{content:"";position:absolute;left:2px;top:2px;width:16px;height:16px;border-radius:50%;background:#cfd3da;transition:.15s}
+.toggle.on{background:var(--acc)}
+.toggle.on::after{left:20px;background:#fff}
+dialog{background:var(--bg2);color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:18px 20px;max-width:460px}
+dialog::backdrop{background:#000a}
+dialog h3{margin-top:0}
+dialog .row{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
+.note{color:var(--dim);font-size:12.5px}
+.warn{color:#f3c56a}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">GT-1000 Editor <small>para Linux</small></div>
+  <div class="grp"><span class="dot" id="dot"></span><span id="devname" class="note">Desligado</span></div>
+  <div class="grp">
+    <select id="inSel" title="Entrada MIDI"></select>
+    <select id="outSel" title="Saída MIDI"></select>
+    <button id="btnConnect" class="pri">Ligar</button>
+    <button id="btnDemo" title="Experimentar sem pedaleira (simulador)">Demo</button>
+  </div>
+  <div class="sep"></div>
+  <div class="grp">
+    <input id="pname" type="text" maxlength="16" placeholder="Nome do patch" spellcheck="false">
+    <button id="btnRead" disabled title="Ler o patch atual da pedaleira">Ler</button>
+    <button id="btnWrite" disabled title="Gravar numa memória de utilizador">Gravar…</button>
+  </div>
+  <div class="sep"></div>
+  <div class="grp">
+    <button id="btnOpen">Abrir…</button>
+    <button id="btnSave" disabled>Guardar</button>
+    <button id="btnSyx" disabled title="Exportar como .syx (DT1 para o patch temporário)">.syx</button>
+    <input type="file" id="file" accept=".json,.gt1000.json,.syx" hidden>
+  </div>
+</header>
+
+<div id="main">
+  <aside>
+    <div class="hd"><b>Patches</b><button id="btnNames" disabled>Ler lista</button></div>
+    <div id="plist"><div class="note" style="cursor:default;padding:10px;white-space:normal">Liga a pedaleira e carrega em “Ler lista”.</div></div>
+  </aside>
+  <section id="center">
+    <div id="chainwrap">
+      <div id="chain"><div class="empty">Liga a pedaleira (ou usa o modo Demo) e lê o patch para ver a cadeia de efeitos.</div></div>
+      <div id="chaintools"></div>
+    </div>
+    <div id="tabs">
+      <button data-tab="fx" class="act">Efeito</button>
+      <button data-tab="master">Master</button>
+      <button data-tab="common">Patch</button>
+      <button data-tab="assign">Assigns</button>
+      <button data-tab="adv">Avançado</button>
+      <button data-tab="sys">Sistema</button>
+    </div>
+    <div id="panel"></div>
+  </section>
+</div>
+
+<footer>
+  <div class="bar"><span id="status">Pronto.</span><div id="prog"><i></i></div><label><input type="checkbox" id="chkLog"> Monitor MIDI</label></div>
+  <div id="log"></div>
+</footer>
+
+<dialog id="dlg"><h3 id="dlgT"></h3><div id="dlgB"></div><div class="row"><button id="dlgNo">Cancelar</button><button id="dlgOk" class="pri">OK</button></div></dialog>
+
+<script>const MAP=/*MAP*/null;</script>
+<script>
+'use strict';
+/* ================= util ================= */
+const $=s=>document.querySelector(s);
+const el=(t,a={},...k)=>{const e=document.createElement(t);for(const[x,y]of Object.entries(a)){if(x==='class')e.className=y;else if(x.startsWith('on'))e.addEventListener(x.slice(2),y);else if(y!==undefined&&y!==null)e.setAttribute(x,y)}for(const c of k.flat()){if(c!=null)e.append(c.nodeType?c:document.createTextNode(c))}return e};
+const A4=(a,b,c,d)=>((a*128+b)*128+c)*128+d;
+const to4=n=>[(n>>>21)&127,(n>>>14)&127,(n>>>7)&127,n&127];
+const hex=a=>Array.from(a,x=>x.toString(16).padStart(2,'0').toUpperCase()).join(' ');
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const MODEL=[0x00,0x00,0x00,0x4F];
+const checksum=b=>(128-(b.reduce((s,x)=>s+x,0)%128))%128;
+
+/* ================= map ================= */
+const AREA_BASE={Patch:A4(0x10,0,0,0),Patch2:A4(0x10,1,0,0),Patch3:A4(0x10,2,0,0)};
+const AREA_IDX={Patch:0,Patch2:250,Patch3:500};
+const userBase=(area,i)=>A4(0x20,0,0,0)+(AREA_IDX[area]+i)*16384;
+const DEFS=MAP.defs;
+const SUBS=[];const SUBN={};
+for(const area of ['Patch','Patch2','Patch3']){
+  for(const s of MAP.subs[area]){
+    const d=DEFS[s.def];if(!d)continue;
+    let size=d.size;
+    // bass "extension" blocks live in the same address block (e.g. PatchFx1DefretterBass at fx1Defretter + 07)
+    const ext=DEFS[s.def+'Bass'];
+    if(ext&&ext.params.length&&Math.min(...ext.params.map(p=>p.off))>0)size=Math.max(size,ext.size,...ext.params.map(p=>p.off+p.n));
+    const o={area,name:s.name,def:s.def,off:s.off,size,key:area+'/'+s.name};
+    SUBS.push(o);if(!SUBN[s.name])SUBN[s.name]=o;
+  }
+}
+const SYS=[];
+for(const t of MAP.top){
+  if(!/^(System|Pcmap|SetupEfct)/.test(t.def)||!DEFS[t.def])continue;
+  SYS.push({name:t.name,def:t.def,addr:t.addr,key:'SYS/'+t.addr});
+  if(t.def==='SystemInputSetting'&&t.name.endsWith(' 1')){
+    for(let i=2;i<=9;i++)SYS.push({name:'inputSetting '+i,def:t.def,addr:t.addr+(i-1)*128,key:'SYS/'+(t.addr+(i-1)*128)});
+  }
+}
+SYS.sort((a,b)=>a.addr-b.addr);
+for(const s of SYS){s.size=DEFS[s.def].size}
+
+/* ================= state ================= */
+const DATA={};               // key -> Uint8Array
+let MODEL_KIND=null;         // 'GT-1000' | 'GT-1000L' | 'GT-1000CORE'
+let curPatch=null;           // 0..249 (user) or >=250 preset
+const NAMES=new Array(250).fill(null);
+let SEL='comp', TAB='fx', ASSIGN_N=1, ADV_KEY=null, SYS_KEY=null;
+const subAddr=s=>AREA_BASE[s.area]+s.off;
+
+function dec(bytes,off,n){if(n===1)return bytes[off];let v=0;for(let i=0;i<n;i++)v=v*16+(bytes[off+i]&15);return v}
+function enc(v,n){if(n===1)return[v&127];const o=[];for(let i=n-1;i>=0;i--)o.push(Math.floor(v/16**i)%16);return o}
+function getP(key,p){const b=DATA[key];return b?dec(b,p.off,p.n):null}
+function pdef(sub){return DEFS[sub.def]}
+function findP(def,name){return DEFS[def].params.find(p=>p.name===name)}
+function visible(p){
+  if(p.raw||p.min===undefined)return false;
+  if(/^N\/A/.test(p.name))return false;
+  if(MODEL_KIND==='GT-1000CORE'&&/\(\*\)/.test(p.name))return false;
+  if(MODEL_KIND&&MODEL_KIND!=='GT-1000CORE'&&/\(\*\*\)/.test(p.name))return false;
+  return true;
+}
+function fmt(p,v){
+  if(v==null)return '—';
+  if(p.vals){const i=p.vals.indexOf(v);if(p.labels&&p.labels[i]!==undefined)return p.labels[i];return String(v)}
+  if(p.labels&&p.labels.length){const l=p.labels[v-p.min];return l!==undefined?l:String(v)}
+  if(p.disp){const d=p.disp,x=d.lo+(v-p.min)*(d.hi-d.lo)/(p.max-p.min);let s=x.toFixed(d.dec);if(d.lo<0&&x>0)s='+'+s;return s+(d.unit?' '+d.unit:'')}
+  return v+(p.unit?' '+p.unit:'');
+}
+const cleanName=n=>n.replace(/\(\*+\)/g,'').replace(/\s*\((DOWN|UP) on GT-1000CORE\)/,'').trim();
+function patchLabel(i){
+  if(MODEL_KIND==='GT-1000CORE')return(i<250?'U':'P')+String(i%250+1).padStart(3,'0');
+  const j=i%250;return(i<250?'U':'P')+String(Math.floor(j/5)+1).padStart(2,'0')+'-'+(j%5+1);
+}
+
+/* ================= MIDI ================= */
+let access=null,inPort=null,outPort=null,devId=0x10,sim=null;
+let lastSend=0;
+const pend=[];  // pending RQ1
+function log(cls,txt){if(!$('#chkLog').checked)return;const L=$('#log');L.append(el('div',{class:cls},txt));while(L.childNodes.length>400)L.firstChild.remove();L.scrollTop=L.scrollHeight}
+function status(t,cls){$('#status').textContent=t;$('#status').className=cls||''}
+function progress(f){const P=$('#prog');if(f==null){P.style.display='none';return}P.style.display='block';P.firstChild.style.width=(f*100).toFixed(1)+'%'}
+function rawSend(msg,gap=12){
+  if(!outPort)throw new Error('sem saída MIDI');
+  const now=performance.now();const t=Math.max(now,lastSend+gap);lastSend=t;
+  outPort.send(msg,t);
+  log('o','→ '+hex(msg.length>40?msg.slice(0,40):msg)+(msg.length>40?' … ('+msg.length+' B)':''));
+}
+function dt1(addr,data,gap){const body=[...to4(addr),...data];rawSend([0xF0,0x41,devId,...MODEL,0x12,...body,checksum(body),0xF7],gap)}
+function dt1Chunked(addr,data,gap=25,chunk=128){for(let i=0;i<data.length;i+=chunk)dt1(addr+i,Array.from(data.slice(i,i+chunk)),gap)}
+let rqChain=Promise.resolve();
+function rq1(addr,size,tries=3){
+  const job=()=>new Promise((res,rej)=>{
+    let attempt=0;
+    const go=()=>{
+      attempt++;
+      const r={addr,size,buf:new Uint8Array(size),got:0,res,rej,t:null};
+      r.t=setTimeout(()=>{const k=pend.indexOf(r);if(k>=0)pend.splice(k,1);if(attempt<tries)go();else rej(new Error('Sem resposta a RQ1 '+hex(to4(addr))))},attempt===1?700:1200);
+      pend.push(r);
+      const body=[...to4(addr),...to4(size)];
+      rawSend([0xF0,0x41,devId,...MODEL,0x11,...body,checksum(body),0xF7],8);
+    };go();
+  });
+  const p=rqChain.then(job);rqChain=p.catch(()=>{});return p;
+}
+function onMsg(ev){
+  const d=ev.data;if(!d||d[0]!==0xF0){return}
+  log('i','← '+hex(d.length>40?d.slice(0,40):d)+(d.length>40?' … ('+d.length+' B)':''));
+  if(d[1]===0x7E&&d[3]===0x06&&d[4]===0x02&&d[5]===0x41&&d[6]===0x4F&&d[7]===0x03){
+    devId=d[2];const nn=d[10];MODEL_KIND=nn===2?'GT-1000CORE':nn===1?'GT-1000L':'GT-1000';
+    if(idWait){idWait(true);idWait=null}return;
+  }
+  if(d[1]!==0x41||d[3]!==0||d[4]!==0||d[5]!==0||d[6]!==0x4F||d[7]!==0x12)return;
+  const addr=A4(d[8],d[9],d[10],d[11]);const data=d.slice(12,d.length-2);
+  if(checksum(Array.from(d.slice(8,d.length-2)))!==d[d.length-2]){log('e','checksum inválido');return}
+  for(const r of pend.slice()){
+    const a=Math.max(addr,r.addr),b=Math.min(addr+data.length,r.addr+r.size);
+    if(b>a){r.buf.set(data.slice(a-addr,b-addr),a-r.addr);r.got+=b-a;
+      if(r.got>=r.size){clearTimeout(r.t);pend.splice(pend.indexOf(r),1);r.res(r.buf)}}
+  }
+}
+let idWait=null;
+function identify(){return new Promise(res=>{idWait=res;rawSend([0xF0,0x7E,0x7F,0x06,0x01,0xF7]);setTimeout(()=>{if(idWait){idWait=null;res(false)}},1200)})}
+
+async function initMidi(){
+  if(!navigator.requestMIDIAccess){status('Este navegador não suporta Web MIDI. Usa o Chromium ou o Google Chrome.','warn');return}
+  try{access=await navigator.requestMIDIAccess({sysex:true})}
+  catch(e){status('Acesso MIDI recusado ('+e.message+'). Autoriza “dispositivos MIDI” para esta página.','warn');return}
+  access.onstatechange=fillPorts;fillPorts();
+}
+function fillPorts(){
+  if(!access)return;
+  const fill=(sel,ports)=>{const cur=sel.value;sel.innerHTML='';for(const p of ports)sel.append(el('option',{value:p.id},p.name));
+    const gt=ports.find(p=>/GT-?1000/i.test(p.name)&&!/CTRL|DAW/i.test(p.name))||ports.find(p=>/GT-?1000/i.test(p.name));
+    if([...sel.options].some(o=>o.value===cur))sel.value=cur;else if(gt)sel.value=gt.id;
+    if(!ports.length)sel.append(el('option',{value:''},'(sem portas)'));};
+  fill($('#inSel'),[...access.inputs.values()]);fill($('#outSel'),[...access.outputs.values()]);
+}
+async function connect(){
+  disconnect();
+  if(!access){await initMidi();if(!access)return}
+  inPort=access.inputs.get($('#inSel').value);outPort=access.outputs.get($('#outSel').value);
+  if(!inPort||!outPort){status('Escolhe as portas MIDI de entrada e saída.','warn');return}
+  inPort.onmidimessage=onMsg;
+  await afterConnect(inPort.name);
+}
+async function afterConnect(name){
+  status('A identificar a pedaleira…');
+  const ok=await identify();
+  if(!ok){status('Sem resposta ao pedido de identificação. Confirma as portas e se o cabo USB/MIDI está ligado.','warn');setConn(false,name+' (sem resposta)');return}
+  setConn(true,MODEL_KIND+' · '+name);
+  try{const s=SYS.find(x=>x.def==='SystemCommon');const b=await rq1(s.addr,4);curPatch=dec(b,0,4)}catch(e){}
+  await readPatch();
+}
+function disconnect(){if(inPort)inPort.onmidimessage=null;inPort=outPort=null;sim=null;setConn(false,'Desligado')}
+function setConn(on,txt){$('#dot').classList.toggle('on',on);$('#devname').textContent=txt;for(const b of['#btnRead','#btnWrite','#btnNames'])$(b).disabled=!on;renderList()}
+const connected=()=>!!outPort&&$('#dot').classList.contains('on');
+
+/* ================= read / write ================= */
+let busy=false;
+async function withBusy(fn){if(busy)return;busy=true;try{await fn()}catch(e){status(e.message,'warn');console.error(e)}finally{busy=false;progress(null)}}
+function readPatch(){return withBusy(async()=>{
+  status('A ler o patch…');
+  for(let i=0;i<SUBS.length;i++){const s=SUBS[i];
+    if(MODEL_KIND==='GT-1000CORE'&&/^fx4/.test(s.name)){DATA[s.key]=DATA[s.key]||defaultBytes(s);continue}
+    DATA[s.key]=await rq1(subAddr(s),s.size);progress((i+1)/SUBS.length)}
+  status('Patch lido'+(curPatch!=null?' ('+patchLabel(curPatch)+')':'')+'.');
+  enableFile();renderAll();
+})}
+function readNames(){return withBusy(async()=>{
+  status('A ler nomes dos patches de utilizador…');
+  for(let i=0;i<250;i++){const b=await rq1(userBase('Patch',i),16);NAMES[i]=String.fromCharCode(...b).trimEnd();progress((i+1)/250);if(i%10===9)renderList()}
+  renderList();status('Lista lida.');
+})}
+async function selectPatch(i){
+  if(!connected()||busy)return;
+  const s=SYS.find(x=>x.def==='SystemCommon');
+  dt1(s.addr,enc(i,4));curPatch=i;renderList();await sleep(250);await readPatch();
+}
+function sendAllTemp(){
+  for(const s of SUBS){const b=DATA[s.key];if(!b)continue;if(MODEL_KIND==='GT-1000CORE'&&/^fx4/.test(s.name))continue;dt1Chunked(subAddr(s),b,20)}
+}
+function writeUser(i){return withBusy(async()=>{
+  status('A gravar em '+patchLabel(i)+'…');let k=0;
+  for(const s of SUBS){const b=DATA[s.key];k++;if(!b)continue;if(MODEL_KIND==='GT-1000CORE'&&/^fx4/.test(s.name))continue;
+    dt1Chunked(userBase(s.area,i)+s.off,b,35);progress(k/SUBS.length);
+    if(k%8===0)await sleep(Math.max(0,lastSend-performance.now()))}
+  await sleep(Math.max(0,lastSend-performance.now())+200);
+  // verificar o nome
+  try{const b=await rq1(userBase('Patch',i),16);NAMES[i]=String.fromCharCode(...b).trimEnd()}catch(e){}
+  renderList();
+  const want=nameOf();status(NAMES[i]===want?'Gravado em '+patchLabel(i)+' e verificado.':'Gravação enviada para '+patchLabel(i)+', mas a verificação do nome não coincide — confirma na pedaleira.',NAMES[i]===want?'':'warn');
+})}
+
+/* ================= parameter edit ================= */
+const sendTimers={};
+function setP(sub,p,v,sysAddr){
+  const key=sub.key;if(!DATA[key])return;
+  v=Math.max(p.min,Math.min(p.max,v));
+  DATA[key].set(enc(v,p.n),p.off);
+  if(!connected())return;
+  const addr=(sysAddr!=null?sysAddr:subAddr(sub))+p.off;const id=addr;
+  const st=sendTimers[id]||(sendTimers[id]={t:null,dirty:false});
+  if(st.t){st.dirty=true;return}
+  dt1(addr,enc(v,p.n));
+  st.t=setTimeout(function f(){if(st.dirty){st.dirty=false;dt1(addr,Array.from(DATA[key].slice(p.off,p.off+p.n)));st.t=setTimeout(f,40)}else st.t=null},40);
+}
+function nameOf(){const s=SUBN.common;const b=DATA[s.key];return b?String.fromCharCode(...b.slice(0,16)).trimEnd():''}
+function setName(str){
+  const s=SUBN.common;if(!DATA[s.key])return;
+  const a=Array.from((str+' '.repeat(16)).slice(0,16),c=>{const x=c.charCodeAt(0);return x>=32&&x<=126?x:32});
+  DATA[s.key].set(a,0);if(connected())dt1(subAddr(s),a);
+}
+
+/* ================= views ================= */
+const FXT=MAP.fxTypes;
+const C={dyn:'#e8c547',drv:'#f07a3a',amp:'#e25555',ns:'#9aa3b2',eq:'#b0b8c6',mod:'#4fa3ff',dly:'#3ccf7a',rev:'#b27cff',ped:'#f0a030',util:'#7f8796'};
+const CHAIN=[ // [short label, view id, color]
+ ['CMP','comp',C.dyn],['DS1','dist1',C.drv],['DS2','dist2',C.drv],['AMP1','preampA',C.amp],['AMP2','preampB',C.amp],['NS1','ns1',C.ns],['NS2','ns2',C.ns],
+ ['FX1','fx1',C.mod],['FX2','fx2',C.mod],['FX3','fx3',C.mod],['EQ1','eq1',C.eq],['EQ2','eq2',C.eq],['EQ3','eq3',C.eq],['EQ4','eq4',C.eq],['CHO','chorus',C.mod],
+ ['DLY1','delay1',C.dly],['DLY2','delay2',C.dly],['DLY3','delay3',C.dly],['DLY4','delay4',C.dly],['MST DLY','mstDelay',C.dly],['FX4','fx4',C.mod],['REV','reverb',C.rev],
+ ['FV','fv',C.ped],['PFX','pedalFx',C.ped],['S/R1','sr1',C.util],['S/R2','sr2',C.util],['LOOPER','looper',C.util],
+ ['SP SUB L','spSubL',C.util],['SP SUB R','spSubR',C.util],['SP MAIN L','spMainL',C.util],['SP MAIN R','spMainR',C.util],
+ ['BYP SUB L',null],['BYP SUB R',null],['BYP MAIN L',null],['BYP MAIN R',null],
+ ['DIV1','div1'],['BRANCH1',null],['MIX1','mix1'],['DIV2','div2'],['BRANCH2',null],['MIX2','mix2'],['DIV3','div3'],['BRANCH3',null],['MIX3','mix3'],
+ ['—',null],['SUB OUT L',null],['SUB OUT R',null],['MAIN OUT L',null],['MAIN OUT R',null]];
+const pref=(...ps)=>p=>ps.some(x=>p.name.startsWith(x));
+function efctView(title,...ps){return{title,secs:[{sub:'efct',filter:pref(...ps)}]}}
+function getView(id){
+  if(/^fx[1-4]$/.test(id)){
+    const n=id[2];const fx=SUBN['fx'+n];if(!fx)return null;
+    const tp=getP(fx.key,DEFS[fx.def].params[1]);const T=FXT[tp];const secs=[{sub:'fx'+n}];
+    if(T){let name='fx'+n+T,def=null;
+      if(T==='MasteringFx')name='fx'+n+'MasterFx';
+      else if(/^(Defretter|Octave|SlowGear|TWah)Bass$/.test(T)){name='fx'+n+T.replace('Bass','');def='PatchFx'+n+T}
+      if(SUBN[name])secs.push({sub:name,def,title:DEFS[def||SUBN[name].def]?(DEFS[fx.def].params[1].labels[tp]):''});}
+    return{title:'FX'+n,secs};
+  }
+  const simple={comp:'Compressor',dist1:'Distortion 1',dist2:'Distortion 2',preampA:'AIRD Preamp 1',preampB:'AIRD Preamp 2',ns1:'Noise Suppressor 1',ns2:'Noise Suppressor 2',
+    eq1:'Equalizer 1',eq2:'Equalizer 2',eq3:'Equalizer 3',eq4:'Equalizer 4',chorus:'Chorus',delay1:'Delay 1',delay2:'Delay 2',delay3:'Delay 3',delay4:'Delay 4',mstDelay:'Master Delay',reverb:'Reverb',pedalFx:'Pedal FX'};
+  if(simple[id])return{title:simple[id],secs:[{sub:id}]};
+  switch(id){
+    case 'fv':return efctView('Foot Volume','FOOT VOLUME:');
+    case 'sr1':return efctView('Send/Return 1','SEND/RETURN 1:','SEND/RETURN 1/2:');
+    case 'sr2':return efctView('Send/Return 2','SEND/RETURN 2:','SEND/RETURN 1/2:');
+    case 'looper':return efctView('Looper','LOOPER:');
+    case 'spSubL':return efctView('Speaker Sim SUB L','SUB:','SUB L:');
+    case 'spSubR':return efctView('Speaker Sim SUB R','SUB:','SUB R:');
+    case 'spMainL':return efctView('Speaker Sim MAIN L','MAIN:','MAIN L:');
+    case 'spMainR':return efctView('Speaker Sim MAIN R','MAIN:','MAIN R:');
+    case 'div1':case 'div2':case 'div3':{const n=id[3];return efctView('Divider '+n,'DIV'+n)}
+    case 'mix1':case 'mix2':case 'mix3':{const n=id[3];return{title:'Mixer '+n,secs:[{sub:'efct',filter:pref('MIX'+n+':')},{sub:'efct',area:'Patch2',filter:pref('MIX'+n+' ')}]}}
+  }
+  return null;
+}
+function subFor(sec){if(sec.area){return SUBS.find(s=>s.area===sec.area&&s.name===sec.sub)}return SUBN[sec.sub]}
+function onOffParam(id){
+  const v=getView(id);if(!v)return null;const sec=v.secs[0];const s=subFor(sec);if(!s)return null;
+  const ps=DEFS[s.def].params.filter(sec.filter||(()=>true));
+  const p=ps.find(p=>/^(FX )?SW$|ON\/OFF$/.test(p.name));return p?{s,p}:null;
+}
+function tileSub(id){
+  const v=getView(id);if(!v)return '';
+  if(/^fx/.test(id)){const fx=SUBN[id];const p=DEFS[fx.def].params[1];return fmt(p,getP(fx.key,p))}
+  const s=subFor(v.secs[0]);if(!s||!DATA[s.key])return '';
+  const ps=DEFS[s.def].params.filter(v.secs[0].filter||(()=>true));
+  const p=ps.find(p=>/TYPE$/.test(p.name)&&p.labels&&p.labels.length);return p?fmt(p,getP(s.key,p)):'';
+}
+
+/* ================= render ================= */
+function paramRow(sub,p,defKey,sysAddr){
+  const v=getP(sub.key,p);
+  const vt=el('div',{class:'v'},fmt(p,v));
+  const name=cleanName(p.name);
+  const row=el('div',{class:'prm'},el('label',{title:p.name},name),vt);
+  const isOnOff=p.labels&&p.labels.length===2&&p.labels[0]==='OFF'&&p.labels[1]==='ON';
+  const after=nv=>{vt.textContent=fmt(p,nv);if(/TYPE$/.test(p.name)||p.name==='SW'||p.name==='FX SW'||/ON\/OFF$/.test(p.name)){renderChain();if(/TYPE$/.test(p.name)&&/^fx/.test(sub.name)&&!sysAddr)renderPanel()}};
+  if(isOnOff){
+    vt.remove();
+    const t=el('button',{class:'toggle'+(v?' on':''),title:'OFF/ON'});
+    t.onclick=()=>{const nv=getP(sub.key,p)?0:1;setP(sub,p,nv,sysAddr);t.classList.toggle('on',!!nv);after(nv)};
+    row.append(el('div',{class:'sw'},t));
+  }else if((p.labels&&p.labels.length&&p.labels.length<=40)||p.vals){
+    vt.remove();
+    const sel=el('select');
+    if(p.vals)p.vals.forEach((x,i)=>sel.append(el('option',{value:x},p.labels[i]??String(x))));
+    else p.labels.forEach((l,i)=>sel.append(el('option',{value:p.min+i},l)));
+    if(v!=null&&![...sel.options].some(o=>+o.value===v))sel.prepend(el('option',{value:v},'('+v+')'));
+    sel.value=v;sel.onchange=()=>{const nv=+sel.value;setP(sub,p,nv,sysAddr);after(nv)};
+    row.append(sel);
+  }else{
+    const r=el('input',{type:'range',min:p.min,max:p.max,step:1,value:v??p.min});
+    r.oninput=()=>{const nv=+r.value;setP(sub,p,nv,sysAddr);vt.textContent=fmt(p,nv)};
+    r.ondblclick=async()=>{const inp=el('input',{type:'number',min:p.min,max:p.max,value:getP(sub.key,p)??p.min,style:'width:120px'});
+      const ok=await ask(name,el('div',{},el('p',{class:'note'},'Valor interno ('+p.min+'–'+p.max+'):'),inp));
+      const x=inp.value;if(ok&&x!==''&&!isNaN(+x)){setP(sub,p,+x,sysAddr);r.value=getP(sub.key,p);vt.textContent=fmt(p,+r.value)}};
+    row.append(r);
+    if(p.note&&p.note.length<140)row.append(el('small',{},p.note));
+  }
+  return row;
+}
+function paramGrid(sub,params,sysAddr){
+  const g=el('div',{class:'params'});
+  for(const p of params){if(!visible(p)||p.chain)continue;g.append(paramRow(sub,p,null,sysAddr))}
+  if(!g.childNodes.length)g.append(el('div',{class:'empty'},'Sem parâmetros editáveis neste bloco.'));
+  return g;
+}
+function needData(){return el('div',{class:'empty'},'Ainda não há dados. Liga a pedaleira e carrega em “Ler”, abre um ficheiro, ou experimenta o modo Demo.')}
+function renderPanel(){
+  const P=$('#panel');P.innerHTML='';
+  const haveData=!!DATA[SUBN.common.key];
+  if(TAB==='fx'){
+    if(!haveData){P.append(needData());return}
+    const v=getView(SEL);
+    if(!v){P.append(el('div',{class:'empty'},'Este elemento da cadeia ('+(CHAIN.find(c=>c[1]===SEL)||[SEL])[0]+') não tem parâmetros próprios.'));return}
+    P.append(el('h2',{},v.title));
+    for(const sec of v.secs){const s=subFor(sec);if(!s||!DATA[s.key])continue;
+      let params=(sec.def?DEFS[sec.def]:DEFS[s.def]).params;
+      if(sec.def){} else if(sec.filter)params=params.filter(sec.filter);
+      if(sec.title)P.append(el('h3',{},sec.title));
+      P.append(paramGrid(s,params));
+    }
+  }else if(TAB==='master'){
+    if(!haveData){P.append(needData());return}
+    P.append(el('h2',{},'Master'));
+    const s=SUBN.efct;P.append(paramGrid(s,DEFS[s.def].params.filter(pref('MASTER:','CONTROL/ASSIGN:','BASS MODE','FX EXPANSION','MAIN CH SELECT','SUB CH SELECT','ROUTING'))));
+  }else if(TAB==='common'){
+    if(!haveData){P.append(needData());return}
+    P.append(el('h2',{},'Patch — definições comuns'));
+    const s=SUBN.common;P.append(paramGrid(s,DEFS[s.def].params.filter(p=>!/^Patch Name/.test(p.name))));
+    P.append(el('h3',{},'LEDs'));const l=SUBN.led;if(l&&DATA[l.key])P.append(paramGrid(l,DEFS[l.def].params));
+  }else if(TAB==='assign'){
+    if(!haveData){P.append(needData());return}
+    P.append(el('h2',{},'Assigns'));
+    const sel=el('select');for(let i=1;i<=16;i++)sel.append(el('option',{value:i},'Assign '+i));sel.value=ASSIGN_N;sel.onchange=()=>{ASSIGN_N=+sel.value;renderPanel()};
+    P.append(el('div',{class:'ptools'},sel,el('span',{class:'note'},'TARGET e alguns intervalos aparecem como valor interno (o documento da Roland remete para tabelas à parte).')));
+    const s=SUBN['assign'+ASSIGN_N];if(s&&DATA[s.key])P.append(paramGrid(s,DEFS[s.def].params));
+  }else if(TAB==='adv'){
+    if(!haveData){P.append(needData());return}
+    P.append(el('h2',{},'Avançado — todos os blocos do patch'));
+    const sel=el('select');for(const s of SUBS)sel.append(el('option',{value:s.key},s.area+' › '+s.name));
+    ADV_KEY=ADV_KEY||SUBS[0].key;sel.value=ADV_KEY;sel.onchange=()=>{ADV_KEY=sel.value;renderPanel()};
+    const s=SUBS.find(x=>x.key===ADV_KEY);
+    P.append(el('div',{class:'ptools'},sel,el('span',{class:'note'},'Endereço temporário: '+hex(to4(subAddr(s)))+' · '+s.size+' bytes · '+s.def)));
+    if(DATA[s.key])P.append(paramGrid(s,DEFS[s.def].params));
+  }else if(TAB==='sys'){
+    P.append(el('h2',{},'Sistema'));
+    P.append(el('p',{class:'note warn'},'Estas definições são globais da pedaleira (não pertencem ao patch). As alterações são enviadas de imediato.'));
+    const sel=el('select');for(const s of SYS)sel.append(el('option',{value:s.key},s.name+'  ['+s.def+']'));
+    SYS_KEY=SYS_KEY||SYS[0].key;sel.value=SYS_KEY;sel.onchange=()=>{SYS_KEY=sel.value;renderPanel()};
+    const s=SYS.find(x=>x.key===SYS_KEY);
+    const btn=el('button',{disabled:connected()?null:''},'Ler da pedaleira');
+    btn.onclick=()=>withBusy(async()=>{DATA[s.key]=await rq1(s.addr,s.size);status('Lido: '+s.name);renderPanel()});
+    P.append(el('div',{class:'ptools'},sel,btn,el('span',{class:'note'},hex(to4(s.addr))+' · '+s.size+' bytes')));
+    if(DATA[s.key])P.append(paramGrid(s,DEFS[s.def].params,s.addr));
+    else P.append(el('div',{class:'empty'},connected()?'Carrega em “Ler da pedaleira”.':'Liga a pedaleira para ler as definições de sistema.'));
+  }
+}
+function chainVals(){
+  const s=SUBN.efct;const b=DATA[s.key];if(!b)return null;
+  const p0=findP(s.def,'CHAIN ELEMENT1');return Array.from(b.slice(p0.off,p0.off+49));
+}
+function renderChain(){
+  const box=$('#chain');const tools=$('#chaintools');
+  const cv=chainVals();
+  if(!cv){return}
+  box.innerHTML='';
+  cv.forEach((val,idx)=>{
+    const c=CHAIN[val];if(!c)return;const [lab,id,col]=c;
+    if(val===44||(MODEL_KIND==='GT-1000CORE'&&val===20))return;
+    if(!col){const m=el('div',{class:'mk'+(id&&id===SEL?' sel':''),title:'Posição '+(idx+1)},lab);if(id)m.onclick=()=>{SEL=id;setTab('fx')};else m.style.cursor='default';box.append(m);return}
+    const oo=onOffParam(id);const on=oo?!!getP(oo.s.key,oo.p):true;
+    const led=el('button',{class:'led',title:'Ligar/desligar'});
+    led.onclick=e=>{e.stopPropagation();if(oo){setP(oo.s,oo.p,on?0:1);renderChain();if(SEL===id)renderPanel()}};
+    const t=el('div',{class:'tile'+(on?' on':'')+(SEL===id?' sel':''),style:'--c:'+col,title:'Posição '+(idx+1)},led,el('div',{class:'t'},lab),el('div',{class:'s'},tileSub(id)));
+    t.onclick=()=>{SEL=id;setTab('fx')};
+    box.append(t);
+  });
+  tools.innerHTML='';
+  const idx=cv.findIndex(v=>CHAIN[v]&&CHAIN[v][1]===SEL);
+  if(idx>=0){
+    const mv=d=>()=>moveChain(idx,d);
+    tools.append(el('span',{},'Mover “'+CHAIN[cv[idx]][0]+'” na cadeia:'),el('button',{onclick:mv(-1)},'◀'),el('button',{onclick:mv(1)},'▶'),
+      el('span',{},'A pedaleira recusa ordens inválidas (p.ex. divisores/misturadores fora de sítio).'));
+  }
+}
+async function moveChain(idx,d){
+  const cv=chainVals();const j=idx+d;if(j<0||j>=49||j===44||idx===44)return;
+  [cv[idx],cv[j]]=[cv[j],cv[idx]];
+  const s=SUBN.efct;const p0=findP(s.def,'CHAIN ELEMENT1');
+  const old=Array.from(DATA[s.key].slice(p0.off,p0.off+49));
+  DATA[s.key].set(cv,p0.off);renderChain();
+  if(!connected())return;
+  dt1(subAddr(s)+p0.off,cv);
+  await sleep(150);
+  try{const b=await rq1(subAddr(s)+p0.off,49);DATA[s.key].set(b,p0.off);
+    if(hex(b)===hex(old)){status('A pedaleira não aceitou esta ordem da cadeia.','warn')}else status('Cadeia atualizada.')}catch(e){status(e.message,'warn')}
+  renderChain();
+}
+function renderList(){
+  const L=$('#plist');if(!NAMES.some(n=>n!=null))return;
+  L.innerHTML='';
+  NAMES.forEach((n,i)=>{const d=el('div',{class:i===curPatch?'cur':'',title:'Selecionar na pedaleira'},el('span',{},patchLabel(i)),n??'…');d.onclick=()=>selectPatch(i);L.append(d)});
+}
+function renderAll(){$('#pname').value=nameOf();renderChain();renderPanel();renderList()}
+function setTab(t){TAB=t;document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('act',b.dataset.tab===t));renderChain();renderPanel()}
+function enableFile(){$('#btnSave').disabled=$('#btnSyx').disabled=!DATA[SUBN.common.key]}
+
+/* ================= files ================= */
+function download(name,blob){const a=el('a',{href:URL.createObjectURL(blob),download:name});document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+const safe=n=>(n||'patch').replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'_')||'patch';
+function saveJson(){
+  const data={};for(const s of SUBS)if(DATA[s.key])data[s.key]=hex(DATA[s.key]);
+  const o={format:'gt1000-linux-editor',version:1,model:MODEL_KIND,name:nameOf(),saved:new Date().toISOString(),data};
+  download(safe(nameOf())+'.gt1000.json',new Blob([JSON.stringify(o,null,1)],{type:'application/json'}));
+}
+function exportSyx(){
+  const out=[];
+  for(const s of SUBS){const b=DATA[s.key];if(!b)continue;
+    for(let i=0;i<b.length;i+=128){const body=[...to4(subAddr(s)+i),...b.slice(i,i+128)];out.push(0xF0,0x41,devId,...MODEL,0x12,...body,checksum(body),0xF7)}}
+  download(safe(nameOf())+'.syx',new Blob([new Uint8Array(out)],{type:'application/octet-stream'}));
+}
+function importBytesAt(addr,data){
+  // normaliza endereços de patches de utilizador para o temporário
+  let a=addr,area=null,rel=null;
+  for(const ar of ['Patch','Patch2','Patch3']){const b=AREA_BASE[ar];if(a>=b&&a<b+16384){area=ar;rel=a-b}}
+  if(!area&&a>=A4(0x20,0,0,0)&&a<A4(0x26,0,0,0)){const slot=Math.floor((a-A4(0x20,0,0,0))/16384);rel=(a-A4(0x20,0,0,0))%16384;area=slot<250?'Patch':slot<500?'Patch2':'Patch3'}
+  if(!area)return 0;let n=0;
+  for(const s of SUBS){if(s.area!==area)continue;const x=Math.max(rel,s.off),y=Math.min(rel+data.length,s.off+s.size);
+    if(y>x){if(!DATA[s.key])DATA[s.key]=defaultBytes(s);DATA[s.key].set(data.slice(x-rel,y-rel),x-s.off);n+=y-x}}
+  return n;
+}
+async function openFile(f){
+  const buf=new Uint8Array(await f.arrayBuffer());
+  if(buf[0]===0xF0){let n=0,i=0;
+    while(i<buf.length){if(buf[i]!==0xF0){i++;continue}let j=i;while(j<buf.length&&buf[j]!==0xF7)j++;
+      const m=buf.slice(i,j+1);if(m[1]===0x41&&m[6]===0x4F&&m[7]===0x12)n+=importBytesAt(A4(m[8],m[9],m[10],m[11]),m.slice(12,m.length-2));i=j+1}
+    if(!n){status('O ficheiro .syx não tem dados de patch do GT-1000.','warn');return}
+  }else{
+    let o;try{o=JSON.parse(new TextDecoder().decode(buf))}catch(e){status('Ficheiro não reconhecido.','warn');return}
+    if(o.format!=='gt1000-linux-editor'){status('Este JSON não é um patch deste editor (ficheiros .tsl do Tone Studio ainda não são suportados).','warn');return}
+    for(const [k,h] of Object.entries(o.data)){const s=SUBS.find(x=>x.key===k);if(!s)continue;const b=defaultBytes(s);const v=h.split(' ').map(x=>parseInt(x,16));b.set(v.slice(0,s.size));DATA[s.key]=b}
+  }
+  for(const s of SUBS)if(!DATA[s.key])DATA[s.key]=defaultBytes(s);
+  enableFile();renderAll();
+  if(connected()){if(await ask('Enviar para a pedaleira?','Queres enviar “'+nameOf()+'” para o patch atual (temporário) da pedaleira? Não fica gravado até usares “Gravar…”.')){sendAllTemp();status('Patch enviado para a pedaleira (temporário).')}}
+  else status('Ficheiro aberto: '+f.name);
+}
+
+/* ================= dialog ================= */
+function ask(title,body,okText='OK'){return new Promise(res=>{const d=$('#dlg');$('#dlgT').textContent=title;const B=$('#dlgB');B.innerHTML='';if(typeof body==='string')B.append(el('p',{},body));else B.append(body);
+  $('#dlgOk').textContent=okText;$('#dlgOk').onclick=()=>{d.close();res(true)};$('#dlgNo').onclick=()=>{d.close();res(false)};d.showModal()})}
+async function writeDialog(){
+  const sel=el('select');for(let i=0;i<250;i++)sel.append(el('option',{value:i},patchLabel(i)+'  '+(NAMES[i]??'')));
+  if(curPatch!=null&&curPatch<250)sel.value=curPatch;
+  const body=el('div',{},el('p',{},'Gravar “'+nameOf()+'” na memória:'),sel,el('p',{class:'note warn'},'O conteúdo dessa memória será substituído.'));
+  if(await ask('Gravar patch',body,'Gravar'))await writeUser(+sel.value);
+}
+
+/* ================= defaults + demo simulator ================= */
+function defaultBytes(s){
+  const b=new Uint8Array(s.size);const defs=[DEFS[s.def]];const ext=DEFS[s.def+'Bass'];if(ext)defs.push(ext);
+  for(const d of defs)for(const p of d.params){if(p.min===undefined||p.off+p.n>s.size)continue;let v=p.vals?p.vals[0]:p.min;
+    if(p.disp&&p.disp.lo<0&&p.disp.hi>0)v=Math.round(p.min+(0-p.disp.lo)*(p.max-p.min)/(p.disp.hi-p.disp.lo));
+    if(/^Patch Name/.test(p.name))v=32;b.set(enc(v,p.n),p.off)}
+  if(s.def==='PatchEfct'){const p0=findP(s.def,'CHAIN ELEMENT1');b.set(DEMO_CHAIN,p0.off)}
+  return b;
+}
+const DEMO_CHAIN=[0,1,2,35,3,36,4,37,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,38,39,40,41,42,43,27,29,31,33,45,47,28,30,44,32,34,46,48];
+class Sim{
+  constructor(){this.mem=new Map();this.names=[];this.cur=0;
+    const T=['CLEAN SHIMMER','CRUNCH 70S','LEAD SOLO','METAL RHYTHM','FUNK WAH','AMBIENT PAD','BLUES DRIVE','JAZZ WARM','COUNTRY SPANK','FUZZ OCTAVE'];
+    for(let i=0;i<250;i++)this.names[i]=(i<10?T[i]:'USER '+(i+1)).padEnd(16).slice(0,16);
+    this.base={};for(const s of SUBS){const b=defaultBytes(s);
+      for(const p of DEFS[s.def].params)if(p.min===0&&p.max>=50&&p.max<=120&&!(p.labels&&p.labels.length)&&p.off+p.n<=b.length)b.set(enc(Math.round(p.max/2),p.n),p.off);
+      this.base[s.key]=b}
+    const set=(sub,name,v)=>{const s=SUBN[sub];const p=DEFS[s.def].params.find(p=>p.name===name);this.base[s.key].set(enc(v,p.n),p.off)};
+    set('comp','SW',1);set('dist1','SW',1);set('dist1','TYPE',15);set('preampA','SW',1);set('preampA','TYPE',14);set('preampA','GAIN',60);
+    set('ns1','SW',1);set('fx1','FX SW',1);set('fx1','FX1 TYPE',3);set('delay1','SW',1);set('delay1','TIME',380);set('delay1','FEEDBACK',30);
+    set('reverb','SW',1);set('reverb','TYPE',0);set('efct','MASTER:PATCH LEVEL',100);
+    this.loadTemp(0);
+  }
+  addrOf(s,user){return user==null?subAddr(s):userBase(s.area,user)+s.off}
+  loadTemp(i){this.cur=i;for(const s of SUBS){const b=this.user(i,s);const a=subAddr(s);for(let k=0;k<b.length;k++)this.mem.set(a+k,b[k])}}
+  user(i,s){const a=userBase(s.area,i)+s.off;const b=Uint8Array.from(this.base[s.key]);
+    if(s.name==='common')b.set(Array.from(this.names[i],c=>c.charCodeAt(0)),0);
+    for(let k=0;k<b.length;k++){const v=this.mem.get(a+k);if(v!==undefined)b[k]=v}return b}
+  read(a){let v=this.mem.get(a);if(v!==undefined)return v;
+    if(a>=A4(0x20,0,0,0)&&a<A4(0x26,0,0,0)){const slot=Math.floor((a-A4(0x20,0,0,0))/16384),rel=(a-A4(0x20,0,0,0))%16384;const area=slot<250?'Patch':slot<500?'Patch2':'Patch3';const i=slot-AREA_IDX[area];
+      for(const s of SUBS)if(s.area===area&&rel>=s.off&&rel<s.off+s.size)return this.user(i,s)[rel-s.off]}
+    const sc=SYS.find(x=>x.def==='SystemCommon');if(a>=sc.addr&&a<sc.addr+4)return enc(this.cur,4)[a-sc.addr];
+    return 0}
+  send(m){setTimeout(()=>this.handle(m),3)}
+  reply(d){if(this.onmidimessage)this.onmidimessage({data:new Uint8Array(d)})}
+  handle(m){
+    if(m[0]===0xF0&&m[1]===0x7E&&m[3]===6&&m[4]===1){this.reply([0xF0,0x7E,0x10,6,2,0x41,0x4F,3,0,0,0,0,1,0,0xF7]);return}
+    if(m[1]!==0x41||m[6]!==0x4F)return;const a=A4(m[8],m[9],m[10],m[11]);
+    if(m[7]===0x11){const n=A4(m[12],m[13],m[14],m[15]);for(let o=0;o<n;o+=64){const k=Math.min(64,n-o);const d=[];for(let i=0;i<k;i++)d.push(this.read(a+o+i));const body=[...to4(a+o),...d];this.reply([0xF0,0x41,0x10,...MODEL,0x12,...body,checksum(body),0xF7])}}
+    if(m[7]===0x12){const d=m.slice(12,m.length-2);const sc=SYS.find(x=>x.def==='SystemCommon');
+      if(a===sc.addr&&d.length>=4){this.loadTemp(dec(d,0,4));return}
+      d.forEach((v,i)=>this.mem.set(a+i,v))}
+  }
+}
+async function startDemo(){
+  disconnect();sim=new Sim();inPort={name:'Simulador',set onmidimessage(f){sim.onmidimessage=f},get onmidimessage(){return sim.onmidimessage}};
+  outPort={send:(m)=>sim.send(Array.from(m))};inPort.onmidimessage=onMsg;
+  await afterConnect('modo demo (simulador)');
+}
+
+/* ================= wiring ================= */
+$('#btnConnect').onclick=connect;
+$('#btnDemo').onclick=startDemo;
+$('#btnRead').onclick=()=>readPatch();
+$('#btnNames').onclick=()=>readNames();
+$('#btnWrite').onclick=writeDialog;
+$('#btnSave').onclick=saveJson;
+$('#btnSyx').onclick=exportSyx;
+$('#btnOpen').onclick=()=>$('#file').click();
+$('#file').onchange=e=>{const f=e.target.files[0];if(f)openFile(f);e.target.value=''};
+$('#pname').onchange=e=>{setName(e.target.value);renderList()};
+$('#chkLog').onchange=e=>{$('#log').style.display=e.target.checked?'block':'none'};
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
+$('#inSel').onfocus=$('#outSel').onfocus=()=>{if(!access)initMidi()};
+renderPanel();
+initMidi();
+window.__gt={DATA,SUBS,SUBN,DEFS,SYS,getView,dec,enc,rq1,checksum,A4,userBase,subAddr,sim:()=>sim,names:NAMES};
+</script>
+</body>
+</html>

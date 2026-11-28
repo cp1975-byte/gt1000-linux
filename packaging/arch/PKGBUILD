@@ -1,0 +1,48 @@
+# Maintainer: GT-1000 Editor contributors
+# PKGBUILD "à maneira do Arch": usa o pacote electron do sistema em vez de embutir um.
+# Uso local (a partir da raiz do repositório):  cd packaging/arch && makepkg -si
+pkgname=gt1000-editor
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Editor livre para BOSS GT-1000 / GT-1000CORE (MIDI SysEx)"
+arch=('any')
+url="https://github.com/OWNER/gt1000-editor"
+license=('MIT')
+depends=('electron' 'alsa-lib')
+makedepends=('nodejs')
+optdepends=('alsa-utils: para listar portas MIDI com amidi -l')
+# Por omissão constrói a partir deste repositório (makepkg dentro de packaging/arch).
+# Para publicar no AUR, descomenta as duas linhas seguintes (e ajusta OWNER no url):
+#source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
+#sha256sums=('SKIP')
+
+_srcdir() { if [[ -d "$srcdir/$pkgname-$pkgver" ]]; then echo "$srcdir/$pkgname-$pkgver"; else (cd "$startdir/../.." && pwd); fi; }
+
+build() {
+  cd "$(_srcdir)"
+  node scripts/build-html.mjs
+}
+
+check() {
+  cd "$(_srcdir)"
+  node tests/check-map.mjs
+}
+
+package() {
+  cd "$(_srcdir)"
+  local lib="$pkgdir/usr/lib/$pkgname"
+  install -Dm644 package.json            "$lib/package.json"
+  install -Dm644 electron/main.js        "$lib/electron/main.js"
+  install -Dm644 electron/icon.png       "$lib/electron/icon.png"
+  install -Dm644 dist/gt1000-editor.html "$lib/dist/gt1000-editor.html"
+
+  install -Dm755 /dev/stdin "$pkgdir/usr/bin/$pkgname" <<'SH'
+#!/bin/sh
+exec electron /usr/lib/gt1000-editor "$@"
+SH
+
+  install -Dm644 packaging/linux/gt1000-editor.desktop "$pkgdir/usr/share/applications/$pkgname.desktop"
+  install -Dm644 build/icon.png "$pkgdir/usr/share/icons/hicolor/512x512/apps/$pkgname.png"
+  install -Dm644 build/icon.svg "$pkgdir/usr/share/icons/hicolor/scalable/apps/$pkgname.svg"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}
