@@ -1,4 +1,4 @@
-# Atalhos. Os pacotes (deb/rpm/pacman/AppImage) precisam de "npm install" primeiro.
+# Shortcuts. Packages (deb/rpm/pacman/AppImage) need "npm install" first.
 .PHONY: html test e2e deps run deb rpm pacman appimage packages arch clean
 
 html:            ; node scripts/build-html.mjs

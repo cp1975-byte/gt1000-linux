@@ -1,11 +1,11 @@
-// GT-1000 Editor — janela desktop (Electron) à volta de dist/gt1000-editor.html
+// GT-1000 Editor — desktop window (Electron) around dist/gt1000-editor.html
 'use strict';
 const { app, BrowserWindow, session, shell, Menu } = require('electron');
 const path = require('node:path');
 
 app.setName('GT-1000 Editor');
 
-// O editor só precisa de MIDI (com SysEx). Nada mais é concedido.
+// The editor only needs MIDI (with SysEx). Nothing else is granted.
 const MIDI_PERMS = new Set(['midi', 'midiSysex']);
 
 function createWindow() {

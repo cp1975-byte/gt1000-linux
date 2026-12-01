@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Junta src/app.html + data/gt1000map.json num único ficheiro: dist/gt1000-editor.html
+// Combines src/app.html + data/gt1000map.json into a single file: dist/gt1000-editor.html
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -11,7 +11,7 @@ JSON.parse(map); // falha cedo se o JSON estiver estragado
 
 const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
 const marker = '/*MAP*/null';
-if (!tpl.includes(marker)) throw new Error('marcador ' + marker + ' não encontrado em src/app.html');
+if (!tpl.includes(marker)) throw new Error('marker ' + marker + ' not found in src/app.html');
 
 const out = tpl
   .replace(marker, () => map)

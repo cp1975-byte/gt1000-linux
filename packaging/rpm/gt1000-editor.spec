@@ -1,4 +1,4 @@
-# Spec RPM próprio (sem fpm): empacota a app Electron já construída por
+# Our own RPM spec (no fpm): packages the Electron app already built by
 # "electron-builder --linux dir". Usado por packaging/rpm/build-rpm.sh.
 %global debug_package %{nil}
 %global __strip /bin/true
@@ -9,7 +9,7 @@
 Name:           gt1000-editor
 Version:        %{app_version}
 Release:        1%{?dist}
-Summary:        Editor livre para BOSS GT-1000 / GT-1000CORE (MIDI SysEx)
+Summary:        Free patch editor for the BOSS GT-1000 / GT-1000CORE (MIDI SysEx)
 License:        MIT
 URL:            https://github.com/cp1975-byte/gt1000-linux
 AutoReqProv:    no
@@ -21,9 +21,10 @@ Requires:       (mesa-libgbm or libgbm1)
 Recommends:     xdg-utils
 
 %description
-Editor de patches livre para os multiefeitos BOSS GT-1000 e GT-1000CORE.
-Lê, edita e grava patches por MIDI SysEx a partir do mapa oficial
-"MIDI Implementation". Projeto independente, sem ligação à BOSS/Roland.
+Free patch editor for the BOSS GT-1000 and GT-1000CORE multi-effects.
+Reads, edits and writes patches over MIDI SysEx, based on the official
+"MIDI Implementation" address map. Independent project, not affiliated
+with BOSS/Roland.
 
 %install
 mkdir -p %{buildroot}/opt/gt1000-editor

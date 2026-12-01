@@ -1,8 +1,10 @@
 [Desktop Entry]
 Type=Application
 Name=GT-1000 Editor
-GenericName=Editor de patches para multiefeitos
-Comment=Editor livre para BOSS GT-1000 / GT-1000CORE (MIDI SysEx)
+GenericName=Multi-effects patch editor
+GenericName[pt]=Editor de patches para multiefeitos
+Comment=Free patch editor for the BOSS GT-1000 / GT-1000CORE (MIDI SysEx)
+Comment[pt]=Editor livre para BOSS GT-1000 / GT-1000CORE (MIDI SysEx)
 Exec=gt1000-editor %U
 Icon=gt1000-editor
 Terminal=false

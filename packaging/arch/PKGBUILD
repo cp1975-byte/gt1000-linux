@@ -1,17 +1,17 @@
 # Maintainer: GT-1000 Editor contributors
-# PKGBUILD "à maneira do Arch": usa o pacote electron do sistema em vez de embutir um.
-# Uso local (a partir da raiz do repositório):  cd packaging/arch && makepkg -si
+# Arch-style PKGBUILD: uses the system electron package instead of bundling one.
+# Local use (from the repository root):  cd packaging/arch && makepkg -si
 pkgname=gt1000-editor
 pkgver=0.1.0
 pkgrel=1
-pkgdesc="Editor livre para BOSS GT-1000 / GT-1000CORE (MIDI SysEx)"
+pkgdesc="Free patch editor for the BOSS GT-1000 / GT-1000CORE (MIDI SysEx)"
 arch=('any')
 url="https://github.com/cp1975-byte/gt1000-linux"
 license=('MIT')
 depends=('electron' 'alsa-lib')
 makedepends=('nodejs')
-optdepends=('alsa-utils: para listar portas MIDI com amidi -l')
-# Por omissão constrói a partir deste repositório (makepkg dentro de packaging/arch).
+optdepends=('alsa-utils: to list MIDI ports with amidi -l')
+# By default it builds from this repository (makepkg inside packaging/arch).
 # Para publicar no AUR, descomenta as duas linhas seguintes (e confirma o url):
 #source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
 #sha256sums=('SKIP')

@@ -90,6 +90,6 @@ for k,v in P.items():
     defs[k]={'size':max(size,end),'params':v['params']}
 # blocks whose params begin past offset 0 (bass ext) -> read size = end
 json.dump({'top':top,'subs':subs,'defs':defs,'fxTypes':FXT},open('gt1000map.json','w'),separators=(',',':'))
-print('mapa:', len(top), 'blocos de topo', {a:len(s) for a,s in subs.items()})
+print('map:', len(top), 'top-level blocks', {a:len(s) for a,s in subs.items()})
 left=[(k,p['name'],p['note'][:60]) for k,v in defs.items() for p in v['params'] if p.get('note')]
-print(len(left), 'parâmetros ficam como valor interno')
+print(len(left), 'parameters left as internal values')

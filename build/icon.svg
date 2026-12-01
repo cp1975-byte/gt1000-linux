@@ -11,7 +11,7 @@
   </defs>
   <rect x="32" y="32" width="448" height="448" rx="96" fill="url(#body)"/>
   <rect x="32" y="32" width="448" height="448" rx="96" fill="none" stroke="#3a404c" stroke-width="6"/>
-  <!-- três potenciómetros -->
+  <!-- three knobs -->
   <g stroke="#f0a030" stroke-width="10" stroke-linecap="round">
     <circle cx="146" cy="170" r="52" fill="url(#knob)" stroke="#0d0f12" stroke-width="6"/>
     <line x1="146" y1="170" x2="118" y2="132"/>
@@ -24,7 +24,7 @@
   <circle cx="146" cy="268" r="11" fill="#3ccf7a"/>
   <circle cx="256" cy="268" r="11" fill="#4fa3ff"/>
   <circle cx="366" cy="268" r="11" fill="#f0a030"/>
-  <!-- interruptores de pé -->
+  <!-- footswitches -->
   <g fill="#c9ced8" stroke="#0d0f12" stroke-width="6">
     <rect x="104" y="320" width="84" height="104" rx="18"/>
     <rect x="214" y="320" width="84" height="104" rx="18"/>

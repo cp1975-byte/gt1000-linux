@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Teste de ponta a ponta: abre dist/gt1000-editor.html no Chromium com um Web MIDI
-simulado (o simulador de GT-1000 incluído no próprio editor) e verifica as mensagens
-SysEx que chegam à "pedaleira".
+"""End-to-end test: opens dist/gt1000-editor.html in Chromium with a mocked Web MIDI
+(wired to the GT-1000 simulator built into the editor) and checks the SysEx messages
+that reach the "unit".
 
-Requer:  pip install playwright && python -m playwright install chromium
-Uso:     node scripts/build-html.mjs && python tests/e2e_test.py
-Variável opcional CHROME=/caminho/para/chrome para usar um navegador do sistema.
+Requires: pip install playwright && python -m playwright install chromium
+Usage:    node scripts/build-html.mjs && python tests/e2e_test.py
+Optional CHROME=/path/to/chrome to use a system browser.
 """
 import asyncio, os, pathlib, tempfile
 from playwright.async_api import async_playwright
@@ -13,7 +13,7 @@ from playwright.async_api import async_playwright
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 HTML = (ROOT / 'dist' / 'gt1000-editor.html').as_uri()
 
-# Web MIDI falso: duas portas "GT-1000" ligadas ao simulador (classe Sim do editor).
+# Fake Web MIDI: two "GT-1000" ports wired to the simulator (the editor's Sim class).
 MOCK = r"""
 (()=>{
  const inp={id:'in1',name:'GT-1000 MIDI 1',type:'input',onmidimessage:null};
@@ -33,7 +33,7 @@ def addr(*b):
     return v
 
 def check(cond, msg):
-    print(('ok   ' if cond else 'FALHA ') + msg)
+    print(('ok   ' if cond else 'FAIL ') + msg)
     if not cond: check.fails += 1
 check.fails = 0
 
@@ -53,87 +53,92 @@ async def main():
         mem = lambda a: pg.evaluate(f'window.__ms.mem.get({a})')
         status = lambda: pg.text_content('#status')
 
-        check(await pg.input_value('#inSel') == 'in1' and await pg.input_value('#outSel') == 'out1', 'portas GT-1000 escolhidas automaticamente')
-        check(await pg.evaluate('window.__sysex'), 'pede acesso MIDI com sysex')
+        check(await pg.input_value('#inSel') == 'in1' and await pg.input_value('#outSel') == 'out1', 'GT-1000 ports selected automatically')
+        check(await pg.evaluate('window.__sysex'), 'requests MIDI access with sysex')
 
         await pg.click('#btnConnect')
-        await pg.wait_for_function("document.querySelector('#status').textContent.startsWith('Patch lido')", timeout=60000)
-        check('GT-1000' in await pg.text_content('#devname'), 'identificação (Identity Reply)')
+        await pg.wait_for_function("document.querySelector('#status').textContent.startsWith('Patch read')", timeout=60000)
+        check('GT-1000' in await pg.text_content('#devname'), 'identification (Identity Reply)')
 
         await pg.click('.tile.sel .led'); await pg.wait_for_timeout(200)
-        check(await mem(addr(0x10, 0, 0x12, 0)) == 0, 'COMP SW desligado em 10 00 12 00')
+        check(await mem(addr(0x10, 0, 0x12, 0)) == 0, 'COMP SW off at 10 00 12 00')
         await pg.select_option('#panel select', '3'); await pg.wait_for_timeout(200)
-        check(await mem(addr(0x10, 0, 0x12, 1)) == 3, 'COMP TYPE em 10 00 12 01')
+        check(await mem(addr(0x10, 0, 0x12, 1)) == 3, 'COMP TYPE at 10 00 12 01')
 
         await pg.click('.tile:has(.t:text-is("DLY1"))')
         k = pg.locator('.prm:has(label:text-is("TIME")) .knob')
         await k.evaluate("e=>e.setValue(1234)"); await pg.wait_for_timeout(200)
         nib = [await mem(addr(0x10, 0, 0x1D, i)) for i in range(1, 5)]
-        check(nib == [0, 4, 13, 2], 'DELAY1 TIME=1234 em 4 nibbles')
+        check(nib == [0, 4, 13, 2], 'DELAY1 TIME=1234 as 4 nibbles')
 
         await pg.click('.tile:has(.t:text-is("FX1"))')
         await pg.select_option('.prm:has(label:text-is("FX1 TYPE")) select', '15'); await pg.wait_for_timeout(300)
-        check(await pg.text_content('#panel h3') == 'PITCH SHIFTER', 'FX1 → Pitch Shifter mostra o bloco certo')
+        check(await pg.text_content('#panel h3') == 'PITCH SHIFTER', 'FX1 → Pitch Shifter shows the right block')
         await pg.select_option('.prm:has(label:text-is("FX1 TYPE")) select', '27'); await pg.wait_for_timeout(300)
-        check(await pg.text_content('#panel h3') == 'DEFRETTER BASS', 'FX1 → Defretter Bass (bloco de extensão)')
+        check(await pg.text_content('#panel h3') == 'DEFRETTER BASS', 'FX1 → Defretter Bass (extension block)')
 
         await pg.fill('#pname', 'TESTE LINUX'); await pg.press('#pname', 'Tab')
         await pg.click('#btnWrite'); await pg.select_option('#dlg select', '7'); await pg.click('#dlgOk')
-        await pg.wait_for_function("/Gravado|verificação/.test(document.querySelector('#status').textContent)", timeout=60000)
-        check('verificado' in await status(), 'gravar em U02-3 e verificar')
+        await pg.wait_for_function("/Written|name check/.test(document.querySelector('#status').textContent)", timeout=60000)
+        check('verified' in await status(), 'write to U02-3 and verify')
         ub = addr(0x20, 0, 0, 0) + 7 * 16384
-        check(await mem(ub + 0x900 + 1) == 3, 'dados gravados na memória de utilizador')
+        check(await mem(ub + 0x900 + 1) == 3, 'data stored in user memory')
 
         await pg.click('#btnNames')
-        await pg.wait_for_function("document.querySelector('#status').textContent==='Lista lida.'", timeout=120000)
+        await pg.wait_for_function("document.querySelector('#status').textContent==='List read.'", timeout=120000)
         await pg.click('#plist div:nth-child(3)')
-        await pg.wait_for_function("document.querySelector('#status').textContent.startsWith('Patch lido (U01-3')", timeout=60000)
-        check(await pg.input_value('#pname') == 'LEAD SOLO', 'selecionar patch na lista')
+        await pg.wait_for_function("document.querySelector('#status').textContent.startsWith('Patch read (U01-3')", timeout=60000)
+        check(await pg.input_value('#pname') == 'LEAD SOLO', 'select a patch from the list')
         await pg.click('#plist div:nth-child(8)')
-        await pg.wait_for_function("document.querySelector('#status').textContent.startsWith('Patch lido (U02-3')", timeout=60000)
-        check(await pg.input_value('#pname') == 'TESTE LINUX', 'patch gravado volta a ser lido')
+        await pg.wait_for_function("document.querySelector('#status').textContent.startsWith('Patch read (U02-3')", timeout=60000)
+        check(await pg.input_value('#pname') == 'TESTE LINUX', 'written patch reads back')
 
         await pg.click('.tile:has(.t:text-is("CMP"))')
         await pg.click('#chaintools button:nth-of-type(2)'); await pg.wait_for_timeout(600)
         first = await pg.eval_on_selector_all('#chain .tile .t', 'e=>e.slice(0,2).map(x=>x.textContent)')
-        check(first == ['DS1', 'CMP'], 'mover bloco na cadeia')
+        check(first == ['DS1', 'CMP'], 'move a block in the chain')
 
         async with pg.expect_download() as d: await pg.click('#btnSave')
         jf = tmp / 'p.gt1000.json'; await (await d.value).save_as(jf)
         async with pg.expect_download() as d: await pg.click('#btnSyx')
         sf = tmp / 'p.syx'; await (await d.value).save_as(sf)
         b = sf.read_bytes(); msgs = b.split(b'\xf7')[:-1]
-        check(all((128 - sum(m[8:-1]) % 128) % 128 == m[-1] for m in msgs), f'.syx com {len(msgs)} mensagens e checksums válidos')
+        check(all((128 - sum(m[8:-1]) % 128) % 128 == m[-1] for m in msgs), f'.syx with {len(msgs)} messages and valid checksums')
 
         await pg.fill('#pname', 'OUTRO'); await pg.press('#pname', 'Tab')
         await pg.set_input_files('#file', str(jf)); await pg.wait_for_timeout(400)
         if await pg.is_visible('#dlg'): await pg.click('#dlgNo')
-        check(await pg.input_value('#pname') == 'TESTE LINUX', 'abrir .gt1000.json')
+        check(await pg.input_value('#pname') == 'TESTE LINUX', 'open .gt1000.json')
         await pg.fill('#pname', 'OUTRO'); await pg.press('#pname', 'Tab')
         await pg.set_input_files('#file', str(sf)); await pg.wait_for_timeout(400)
         if await pg.is_visible('#dlg'): await pg.click('#dlgNo')
-        check(await pg.input_value('#pname') == 'TESTE LINUX', 'abrir .syx')
+        check(await pg.input_value('#pname') == 'TESTE LINUX', 'open .syx')
 
         for t in ['master', 'common', 'assign', 'adv']:
             await pg.click(f'#tabs button[data-tab={t}]'); await pg.wait_for_timeout(150)
-            check(await pg.eval_on_selector_all('#panel .prm', 'e=>e.length') > 5, f'separador {t}')
+            check(await pg.eval_on_selector_all('#panel .prm', 'e=>e.length') > 5, f'tab {t}')
         await pg.click('#tabs button[data-tab=sys]'); await pg.click('#panel .ptools button'); await pg.wait_for_timeout(800)
-        check(await pg.eval_on_selector_all('#panel .prm', 'e=>e.length') > 5, 'separador sistema (ler da pedaleira)')
+        check(await pg.eval_on_selector_all('#panel .prm', 'e=>e.length') > 5, 'system tab (read from unit)')
 
-        # botão rotativo: roda do rato e teclado
+        # rotary knob: mouse wheel and keyboard
         await pg.click('#tabs button[data-tab=fx]'); await pg.click('.tile:has(.t:text-is("REV"))')
         kn = pg.locator('#panel .knob').first
         before = await kn.evaluate('e=>e.getValue()')
         await kn.focus(); await pg.keyboard.press('ArrowUp'); await pg.keyboard.press('ArrowUp')
         await kn.hover(); await pg.mouse.wheel(0, -100); await pg.wait_for_timeout(150)
-        check(await kn.evaluate('e=>e.getValue()') > before, 'botão rotativo responde a teclado e roda do rato')
+        check(await kn.evaluate('e=>e.getValue()') > before, 'knob responds to keyboard and mouse wheel')
         box = await kn.bounding_box(); v0 = await kn.evaluate('e=>e.getValue()')
         await pg.mouse.move(box['x']+20, box['y']+20); await pg.mouse.down(); await pg.mouse.move(box['x']+20, box['y']-40, steps=5); await pg.mouse.up()
-        check(await kn.evaluate('e=>e.getValue()') > v0, 'botão rotativo responde a arrastar')
-        check(not errs, 'sem erros JavaScript' + ('' if not errs else ': ' + '; '.join(errs)))
+        check(await kn.evaluate('e=>e.getValue()') > v0, 'knob responds to dragging')
+        # Portuguese UI via ?lang=pt
+        await pg.goto(HTML + '?lang=pt'); await pg.wait_for_timeout(300)
+        check(await pg.text_content('#btnConnect') == 'Ligar' and await pg.text_content('#status') == 'Pronto.', 'Portuguese UI (?lang=pt)')
+        await pg.select_option('#langSel', 'en'); await pg.wait_for_timeout(400)
+        check(await pg.text_content('#btnConnect') == 'Connect', 'language selector back to English')
+        check(not errs, 'no JavaScript errors' + ('' if not errs else ': ' + '; '.join(errs)))
         await br.close()
     if check.fails:
-        raise SystemExit(f'{check.fails} teste(s) falharam')
-    print('todos os testes passaram')
+        raise SystemExit(f'{check.fails} test(s) failed')
+    print('all tests passed')
 
 asyncio.run(main())

@@ -2,7 +2,7 @@
   "name": "gt1000-editor",
   "productName": "GT-1000 Editor",
   "version": "0.1.0",
-  "description": "Editor livre para BOSS GT-1000 / GT-1000CORE em Linux (MIDI SysEx)",
+  "description": "Free patch editor for the BOSS GT-1000 / GT-1000CORE on Linux (MIDI SysEx)",
   "homepage": "https://github.com/cp1975-byte/gt1000-linux",
   "license": "MIT",
   "author": {
@@ -48,7 +48,7 @@
       "category": "Audio",
       "icon": "build/icon.png",
       "executableName": "gt1000-editor",
-      "synopsis": "Editor de patches para BOSS GT-1000 / GT-1000CORE",
+      "synopsis": "Patch editor for the BOSS GT-1000 / GT-1000CORE",
       "maintainer": "GT-1000 Editor contributors <gt1000-editor@users.noreply.github.com>",
       "vendor": "GT-1000 Editor contributors"
     },

@@ -1,109 +1,108 @@
 # GT-1000 Editor
 
-Editor livre e open-source para **BOSS GT-1000 / GT-1000CORE**, feito para Linux. Lê, edita e grava patches por MIDI SysEx, usando o mapa de endereços do documento oficial *MIDI Implementation* (GT-1000 v4.01 / GT-1000CORE v2.01).
+🇬🇧 English · 🇵🇹 [Português](README.pt.md)
 
-> Projeto independente. Não é o BOSS Tone Studio e não tem ligação à BOSS/Roland. "BOSS" e "GT-1000" são marcas dos respetivos donos e só aparecem aqui para indicar compatibilidade.
+A free, open-source editor for the **BOSS GT-1000 / GT-1000CORE**, built for Linux. It reads, edits and writes patches over MIDI SysEx, using the address map from the official *MIDI Implementation* document (GT-1000 v4.01 / GT-1000CORE v2.01).
 
-![Captura do editor em modo demo](docs/screenshot.png)
+> Independent project. This is not BOSS Tone Studio and is not affiliated with BOSS/Roland. "BOSS" and "GT-1000" are trademarks of their respective owners and are used here only to describe compatibility.
 
-## Funcionalidades
+![The editor in demo mode](docs/screenshot.png)
 
-- Interface tipo pedaleira: cadeia de efeitos com pedais (interruptor em cada um), ecrã LCD com número e nome do patch, botões rotativos (arrastar, roda do rato, setas, duplo clique para escrever o valor)
-- Mudar a ordem da cadeia e ligar/desligar blocos
-- Edição em tempo real de todos os blocos: COMP, DS1/2, AIRD Preamp 1/2, NS, EQ1–4, FX1–4 (os 34 tipos), Chorus, Delay1–4, Master Delay, Reverb, Pedal FX, Foot Volume, Send/Return, Looper, Speaker Sim, Divider/Mixer, Master, Assigns 1–16, LEDs
-- Lista dos 250 patches de utilizador; clicar num patch seleciona-o na pedaleira
-- Gravação numa memória de utilizador, com verificação
-- Guardar e abrir patches em `.gt1000.json` e em `.syx`
-- Separador **Sistema** (definições globais) e separador **Avançado** (acesso a qualquer bloco)
-- **Modo Demo** com um GT-1000 simulado, para experimentar sem a pedaleira
-- Monitor MIDI para diagnóstico
+## Features
 
-## Instalação
+- English or Portuguese interface (picked automatically from the system language; EN/PT selector in the footer)
+- Pedalboard-style interface: effect chain drawn as pedals with a footswitch on each, an LCD showing patch number and name, and rotary knobs (drag, mouse wheel, arrow keys, or double-click to type a value)
+- Reorder the chain and switch blocks on and off
+- Live editing of every block: COMP, DS1/2, AIRD Preamp 1/2, NS, EQ1–4, FX1–4 (all 34 types), Chorus, Delay1–4, Master Delay, Reverb, Pedal FX, Foot Volume, Send/Return, Looper, Speaker Sim, Divider/Mixer, Master, Assigns 1–16, LEDs
+- List of the 250 user patches; clicking one selects it on the unit
+- Write to a user memory, with read-back verification
+- Save and open patches as `.gt1000.json` and `.syx`
+- **System** tab (global settings) and **Advanced** tab (access to any block)
+- **Demo mode** with a simulated GT-1000, so you can try it without the unit
+- MIDI monitor for troubleshooting
 
-Os pacotes ficam em [Releases](../../releases), gerados pelo GitHub Actions:
+## Installation
 
-| Distribuição | Ficheiro | Instalar |
+Packages are published under [Releases](../../releases), built by GitHub Actions:
+
+| Distribution | File | Install |
 |---|---|---|
 | Debian, Ubuntu, Mint, Pop!_OS | `.deb` | `sudo apt install ./gt1000-editor-*.deb` |
 | Fedora, openSUSE, RHEL | `.rpm` | `sudo dnf install ./gt1000-editor-*.rpm` |
 | Arch, Manjaro, EndeavourOS | `.pacman` | `sudo pacman -U gt1000-editor-*.pacman` |
-| Arch (nativo, usa o `electron` do sistema) | `packaging/arch/PKGBUILD` | `make arch` |
-| Qualquer distribuição | `.AppImage` | `chmod +x *.AppImage && ./gt1000-editor-*.AppImage` |
-| Qualquer distribuição | `.tar.gz` | extrair e correr `./gt1000-editor` |
-| Sem instalar nada | `gt1000-editor.html` | abrir no Chromium ou no Chrome |
+| Arch (native, uses the system `electron`) | `packaging/arch/PKGBUILD` | `make arch` |
+| Any distribution | `.AppImage` | `chmod +x *.AppImage && ./gt1000-editor-*.AppImage` |
+| Any distribution | `.tar.gz` | extract and run `./gt1000-editor` |
+| No install | `gt1000-editor.html` | open in Chromium or Chrome |
 
-Há pacotes para x64 e arm64; o `.pacman` é só x64.
+Packages are built for x64 and arm64; the `.pacman` is x64 only.
 
-## Ligar a pedaleira
+## Connecting the unit
 
-1. Liga o GT-1000 por USB e confirma que o Linux o vê como dispositivo MIDI:
+1. Connect the GT-1000 over USB and check that Linux sees it as a MIDI device:
    ```sh
-   amidi -l     # deve aparecer algo como "GT-1000 MIDI 1"
+   amidi -l     # should list something like "GT-1000 MIDI 1"
    ```
-   Se não aparecer, o kernel não está a reconhecer a ligação MIDI USB do GT-1000. Em alternativa, usa as fichas MIDI IN/OUT com um interface USB-MIDI.
-2. Abre o editor. Normalmente as portas são detetadas sozinhas. Carrega em **Ligar**.
-3. As alterações vão para o patch *temporário*. Para as guardares na pedaleira, usa **Gravar…**.
+   If nothing shows up, the kernel isn't recognising the GT-1000's USB MIDI interface. As an alternative, use the MIDI IN/OUT jacks with a USB-MIDI interface.
+2. Open the editor. The ports are usually detected automatically. Click **Connect**.
+3. Edits go to the *temporary* patch. To store them on the unit, use **Write…**.
 
-⚠️ Antes de gravar pela primeira vez, faz uma cópia de segurança dos teus patches.
+⚠️ Back up your patches before writing for the first time.
 
-**Problemas comuns**
-- *O AppImage não abre no Ubuntu 24.04 ou mais recente* (erro de sandbox): corre-o com `./gt1000-editor-*.AppImage --no-sandbox`, ou instala o `.deb`.
-- *Não aparecem portas MIDI*: confirma com `amidi -l` e `aconnect -l`. Depois de ligares o cabo, reabre o editor.
-- *Sem resposta da pedaleira*: liga o **Monitor MIDI** e vê se aparecem mensagens `←`. Se o *device ID* do GT-1000 tiver sido mudado no menu MIDI, o editor deteta-o pela resposta de identificação.
+**Troubleshooting**
+- *The AppImage won't start on Ubuntu 24.04 or newer* (sandbox error): run it with `./gt1000-editor-*.AppImage --no-sandbox`, or install the `.deb`.
+- *No MIDI ports listed*: check with `amidi -l` and `aconnect -l`. Reopen the editor after plugging in the cable.
+- *No reply from the unit*: turn on the **MIDI monitor** and look for incoming `←` messages. If the GT-1000's device ID was changed in its MIDI menu, the editor picks it up from the identity reply.
 
-## Compilar a partir do código
+## Building from source
 
-Precisas de Node.js 18 ou mais recente.
+You need Node.js 18 or newer.
 
 ```sh
 git clone https://github.com/cp1975-byte/gt1000-linux && cd gt1000-linux
-make test          # gera dist/gt1000-editor.html e verifica o mapa de parâmetros
-make run           # abre a app (Electron)
-make deb           # ou: make rpm | make pacman | make appimage | make packages (todos)
-make arch          # pacote nativo Arch via makepkg
+make test          # builds dist/gt1000-editor.html and checks the parameter map
+make run           # launches the app (Electron)
+make deb           # or: make rpm | make pacman | make appimage | make packages (all)
+make arch          # native Arch package via makepkg
 ```
 
-Os pacotes ficam em `release/`. Para gerar o `.rpm` é preciso o `rpmbuild` (pacote `rpm-build` no Fedora, `rpm` no Debian/Ubuntu); o `.rpm` é feito com um spec próprio em `packaging/rpm/`, e para o `.pacman` é preciso o `bsdtar` (pacote `libarchive-tools`).
+Packages end up in `release/`. The `.rpm` needs `rpmbuild` (package `rpm-build` on Fedora, `rpm` on Debian/Ubuntu) and is built from our own spec in `packaging/rpm/`. The `.pacman` needs `bsdtar` (package `libarchive-tools`).
 
-### Publicar uma versão
+### Publishing a release
 
 ```sh
-npm version 0.2.0           # atualiza package.json e cria a tag v0.2.0
-git push --follow-tags      # o GitHub Actions constrói e publica a Release
+npm version 0.2.0           # bumps package.json and creates tag v0.2.0
+git push --follow-tags      # GitHub Actions builds and publishes the release
 ```
 
-Lembra-te de atualizar também `pkgver` em `packaging/arch/PKGBUILD`.
+Remember to bump `pkgver` in `packaging/arch/PKGBUILD` too.
 
-## Estrutura
+## Layout
 
 ```
-src/app.html            interface e lógica (HTML/CSS/JS, sem dependências)
-data/gt1000map.json     mapa de parâmetros (endereços, intervalos, rótulos)
-scripts/build-html.mjs  junta os dois em dist/gt1000-editor.html
-electron/main.js        janela desktop (só concede permissão MIDI/SysEx)
-packaging/              .desktop e PKGBUILD do Arch
-tools/                  regenerar o mapa a partir do PDF oficial
-tests/                  verificação do mapa e teste de ponta a ponta (Playwright)
+src/app.html            UI and logic (HTML/CSS/JS, no dependencies)
+data/gt1000map.json     parameter map (addresses, ranges, labels)
+scripts/build-html.mjs  combines both into dist/gt1000-editor.html
+electron/main.js        desktop window (grants only MIDI/SysEx permission)
+packaging/              .desktop file, Arch PKGBUILD and RPM spec
+tools/                  regenerate the map from the official PDF
+tests/                  parameter-map checks and end-to-end test (Playwright)
 ```
 
-### Regenerar o mapa de parâmetros
+### Regenerating the parameter map
 
-O PDF da Roland **não** está incluído neste repositório. Descarrega-o da página de suporte do GT-1000 e corre:
+The Roland PDF is **not** included in this repository. Download it from the GT-1000 support page and run:
 
 ```sh
-tools/extract-map.sh GT-1000_GT-1000CORE_MIDI_Imple_eng12_W.pdf   # requer poppler-utils
+tools/extract-map.sh GT-1000_GT-1000CORE_MIDI_Imple_eng12_W.pdf   # requires poppler-utils
 ```
 
-## Estado
+## Status
 
-- Testado contra o simulador incluído (`tests/e2e_test.py`). **Ainda não foi testado com uma pedaleira real.** Relatórios com o Monitor MIDI ligado são muito bem-vindos.
-- Os ficheiros `.tsl` do Tone Studio ainda não abrem.
-- Alguns parâmetros (por exemplo, o TARGET dos Assigns) aparecem como valor interno, porque dependem de tabelas que o documento remete para outro sítio.
+- Tested against the built-in simulator (`tests/e2e_test.py`). **Not yet tested with real hardware.** Reports with the MIDI monitor turned on are very welcome.
+- Tone Studio `.tsl` files can't be opened yet.
+- Some parameters (e.g. Assign TARGET) are shown as internal values, because they depend on tables the document defines elsewhere.
 
-## Licença
+## License
 
 [MIT](LICENSE)
-
----
-
-**English:** Free, open-source patch editor for the BOSS GT-1000/GT-1000CORE on Linux, built on the official MIDI Implementation address map. Desktop builds (deb, rpm, pacman, AppImage, tar.gz) come from Electron via GitHub Actions; there is also a single-file HTML version that runs in Chromium (Web MIDI). It has not been tested on real hardware yet, so feedback is welcome.

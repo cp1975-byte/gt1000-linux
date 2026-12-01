@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Constrói os .rpm (x86_64 e aarch64) sem fpm. Requer: node/npm, rpmbuild.
-# Uso: packaging/rpm/build-rpm.sh   (a partir de qualquer pasta)
+# Builds the .rpm packages (x86_64 and aarch64) without fpm. Requires: node/npm, rpmbuild.
+# Usage: packaging/rpm/build-rpm.sh   (from any directory)
 set -euo pipefail
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 cd "$ROOT"

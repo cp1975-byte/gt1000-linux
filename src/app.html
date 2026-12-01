@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="pt">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>GT-1000 Editor para Linux</title>
+<title>GT-1000 Editor for Linux</title>
 <link rel="icon" href="data:,">
 <meta name="generator" content="gt1000-editor">
 <style>
@@ -17,7 +17,7 @@ button:hover:not(:disabled){border-color:var(--acc)}
 button:disabled{opacity:.4;cursor:default}
 button.pri{background:linear-gradient(#ffad55,#f08a1c);color:#1a1205;border-color:#f08a1c;font-weight:700}
 select,input[type=text],input[type=number]{background:#101217;border:1px solid var(--line);border-radius:6px;padding:5px 8px}
-/* ---- barra superior ---- */
+/* ---- top bar ---- */
 header{display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:8px 14px;background:linear-gradient(#22252d,#191b21);border-bottom:1px solid #000;box-shadow:0 1px 0 #2c3039 inset}
 header .brand{font-weight:800;letter-spacing:.12em;font-size:13px;text-transform:uppercase;line-height:1.1}
 header .brand small{display:block;color:var(--dim);font-weight:500;letter-spacing:.06em;font-size:10.5px;text-transform:none}
@@ -41,7 +41,7 @@ aside .hd{display:flex;justify-content:space-between;align-items:center;padding:
 #plist div:hover{background:var(--bg3)}
 #plist div.cur{background:#2a2216;color:var(--acc2);border-left-color:var(--acc)}
 #center{flex:1;display:flex;flex-direction:column;min-width:0}
-/* ---- cadeia de efeitos ---- */
+/* ---- effect chain ---- */
 #chainwrap{padding:16px 16px 10px;background:radial-gradient(ellipse at 50% 0,#272a33,#16181d 70%);border-bottom:1px solid #000;overflow-x:auto}
 #chain{display:flex;gap:10px;align-items:center;min-height:118px;position:relative;padding:0 4px}
 #chain .io{flex:none;font:700 10px/1 system-ui;letter-spacing:.14em;color:var(--dim);writing-mode:vertical-rl;transform:rotate(180deg);padding:8px 4px;border:1px solid var(--line);border-radius:5px;background:#111}
@@ -62,11 +62,11 @@ aside .hd{display:flex;justify-content:space-between;align-items:center;padding:
 .mk{flex:none;align-self:center;font:700 9.5px/1.1 system-ui;letter-spacing:.06em;color:#aab0bb;padding:6px 6px;border:1px solid #444a56;border-radius:14px;background:#1b1e24;cursor:pointer;white-space:nowrap}
 .mk.sel{border-color:var(--acc);color:var(--acc)}
 #chaintools{display:flex;gap:6px;align-items:center;margin-top:10px;color:var(--dim);font-size:12px;min-height:30px}
-/* ---- separadores ---- */
+/* ---- tabs ---- */
 #tabs{display:flex;gap:0;padding:0 12px;border-bottom:1px solid #000;background:#17191e}
 #tabs button{border:none;border-radius:0;background:none;padding:10px 16px;color:var(--dim);font-size:11.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;border-bottom:2px solid transparent}
 #tabs button.act{color:var(--fg);border-bottom-color:var(--acc)}
-/* ---- painel de edição ---- */
+/* ---- edit panel ---- */
 #panel{flex:1;overflow:auto;padding:0 0 30px;background:var(--panel)}
 #panel>h2,#panel>.ptools,#panel>p,#panel>.empty{margin-left:18px;margin-right:18px}
 #panel>h2{margin-top:14px}
@@ -94,7 +94,7 @@ aside .hd{display:flex;justify-content:space-between;align-items:center;padding:
 .prm.flash{animation:fl .4s}
 @keyframes fl{from{background:#ff9a2e33}}
 .empty{color:var(--dim);padding:30px 0}
-/* botão rotativo */
+/* rotary knob */
 .kw{--p:0;width:62px;height:62px;border-radius:50%;display:grid;place-items:center;position:relative;
   background:conic-gradient(from -135deg,var(--acc) 0 calc(var(--p)*270deg),#2c3038 calc(var(--p)*270deg) 270deg,transparent 270deg)}
 .kw::before{content:"";position:absolute;inset:4px;border-radius:50%;background:var(--panel)}
@@ -102,10 +102,11 @@ aside .hd{display:flex;justify-content:space-between;align-items:center;padding:
   background:radial-gradient(circle at 38% 30%,#5a606c,#24272e 62%,#16181c);box-shadow:0 3px 6px #000c,inset 0 1px 1px #fff3}
 .knob:focus-visible{box-shadow:0 0 0 2px var(--acc),0 3px 6px #000c}
 .knob .ind{position:absolute;left:50%;top:4px;width:3px;height:14px;margin-left:-1.5px;border-radius:2px;background:#fff;transform-origin:50% 19px;box-shadow:0 0 4px #fff8}
-/* rodapé */
+/* footer */
 footer{border-top:1px solid #000;background:#0e0f13}
 footer .bar{display:flex;gap:10px;align-items:center;padding:5px 14px;font-size:12px;color:var(--dim)}
 #status{flex:1}
+#langSel{padding:2px 4px;font-size:11px}
 #prog{width:180px;height:6px;background:var(--bg3);border-radius:3px;overflow:hidden;display:none}
 #prog i{display:block;height:100%;width:0;background:var(--acc)}
 #log{height:150px;overflow:auto;font:11.5px/1.35 ui-monospace,monospace;padding:4px 14px;color:#9aa3b2;display:none;white-space:pre;user-select:text}
@@ -126,61 +127,71 @@ dialog .row{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
 </head>
 <body>
 <header>
-  <div class="brand">GT-1000 Editor<small>para Linux</small></div>
-  <div class="grp"><span class="dot" id="dot"></span><span id="devname" class="note">Desligado</span></div>
+  <div class="brand">GT-1000 Editor<small data-pt="para Linux">for Linux</small></div>
+  <div class="grp"><span class="dot" id="dot"></span><span id="devname" class="note">Disconnected</span></div>
   <div class="grp">
-    <select id="inSel" title="Entrada MIDI"></select>
-    <select id="outSel" title="Saída MIDI"></select>
-    <button id="btnConnect" class="pri">Ligar</button>
-    <button id="btnDemo" title="Experimentar sem pedaleira (simulador)">Demo</button>
+    <select id="inSel" title="MIDI input" data-pt-title="Entrada MIDI"></select>
+    <select id="outSel" title="MIDI output" data-pt-title="Saída MIDI"></select>
+    <button id="btnConnect" class="pri" data-pt="Ligar">Connect</button>
+    <button id="btnDemo" title="Try it without the unit (simulator)" data-pt-title="Experimentar sem pedaleira (simulador)">Demo</button>
   </div>
   <div class="sep"></div>
   <div class="grp">
-    <div class="lcd"><span id="pnum">---</span><input id="pname" type="text" maxlength="16" placeholder="NOME DO PATCH" spellcheck="false"></div>
-    <button id="btnRead" disabled title="Ler o patch atual da pedaleira">Ler</button>
-    <button id="btnWrite" disabled title="Gravar numa memória de utilizador">Gravar…</button>
+    <div class="lcd"><span id="pnum">---</span><input id="pname" type="text" maxlength="16" placeholder="PATCH NAME" data-pt-ph="NOME DO PATCH" spellcheck="false"></div>
+    <button id="btnRead" disabled title="Read the current patch from the unit" data-pt-title="Ler o patch atual da pedaleira" data-pt="Ler">Read</button>
+    <button id="btnWrite" disabled title="Write to a user memory" data-pt-title="Gravar numa memória de utilizador" data-pt="Gravar…">Write…</button>
   </div>
   <div class="sep"></div>
   <div class="grp">
-    <button id="btnOpen">Abrir…</button>
-    <button id="btnSave" disabled>Guardar</button>
-    <button id="btnSyx" disabled title="Exportar como .syx (DT1 para o patch temporário)">.syx</button>
+    <button id="btnOpen" data-pt="Abrir…">Open…</button>
+    <button id="btnSave" disabled data-pt="Guardar">Save</button>
+    <button id="btnSyx" disabled title="Export as .syx (DT1 to the temporary patch)" data-pt-title="Exportar como .syx (DT1 para o patch temporário)">.syx</button>
     <input type="file" id="file" accept=".json,.gt1000.json,.syx" hidden>
   </div>
 </header>
 
 <div id="main">
   <aside>
-    <div class="hd"><span>Biblioteca</span><button id="btnNames" disabled>Ler lista</button></div>
-    <div id="plist"><div class="note" style="cursor:default;padding:10px;white-space:normal">Liga a pedaleira e carrega em “Ler lista”.</div></div>
+    <div class="hd"><span data-pt="Biblioteca">Library</span><button id="btnNames" disabled data-pt="Ler lista">Read list</button></div>
+    <div id="plist"><div class="note" style="cursor:default;padding:10px;white-space:normal" data-pt="Liga a pedaleira e carrega em “Ler lista”.">Connect the unit and click “Read list”.</div></div>
   </aside>
   <section id="center">
     <div id="chainwrap">
-      <div id="chain"><div class="empty">Liga a pedaleira (ou usa o modo Demo) e lê o patch para ver a cadeia de efeitos.</div></div>
+      <div id="chain"><div class="empty" data-pt="Liga a pedaleira (ou usa o modo Demo) e lê o patch para ver a cadeia de efeitos.">Connect the unit (or use Demo mode) and read the patch to see the effect chain.</div></div>
       <div id="chaintools"></div>
     </div>
     <div id="tabs">
-      <button data-tab="fx" class="act">Efeito</button>
+      <button data-tab="fx" class="act" data-pt="Efeito">Effect</button>
       <button data-tab="master">Master</button>
       <button data-tab="common">Patch</button>
       <button data-tab="assign">Assigns</button>
-      <button data-tab="adv">Avançado</button>
-      <button data-tab="sys">Sistema</button>
+      <button data-tab="adv" data-pt="Avançado">Advanced</button>
+      <button data-tab="sys" data-pt="Sistema">System</button>
     </div>
     <div id="panel"></div>
   </section>
 </div>
 
 <footer>
-  <div class="bar"><span id="status">Pronto.</span><div id="prog"><i></i></div><label><input type="checkbox" id="chkLog"> Monitor MIDI</label></div>
+  <div class="bar"><span id="status">Ready.</span><div id="prog"><i></i></div><label><input type="checkbox" id="chkLog"> <span data-pt="Monitor MIDI">MIDI monitor</span></label><select id="langSel" title="Language / Idioma"><option value="en">EN</option><option value="pt">PT</option></select></div>
   <div id="log"></div>
 </footer>
 
-<dialog id="dlg"><h3 id="dlgT"></h3><div id="dlgB"></div><div class="row"><button id="dlgNo">Cancelar</button><button id="dlgOk" class="pri">OK</button></div></dialog>
+<dialog id="dlg"><h3 id="dlgT"></h3><div id="dlgB"></div><div class="row"><button id="dlgNo" data-pt="Cancelar">Cancel</button><button id="dlgOk" class="pri">OK</button></div></dialog>
 
 <script>const MAP=/*MAP*/null;</script>
 <script>
 'use strict';
+/* ================= language ================= */
+// English by default; Portuguese when the system/browser is in Portuguese or chosen by the user.
+const LANG=(()=>{let q=null;try{q=new URLSearchParams(location.search).get('lang')||localStorage.getItem('gt1000-lang')}catch(e){}
+  if(q==='en'||q==='pt')return q;return /^pt\b/i.test(navigator.language||'')?'pt':'en'})();
+const L=(en,pt)=>LANG==='pt'?pt:en;
+function applyLang(){document.documentElement.lang=LANG;if(LANG!=='pt')return;
+  document.querySelectorAll('[data-pt]').forEach(e=>e.textContent=e.dataset.pt);
+  document.querySelectorAll('[data-pt-title]').forEach(e=>e.title=e.dataset.ptTitle);
+  document.querySelectorAll('[data-pt-ph]').forEach(e=>e.placeholder=e.dataset.ptPh);
+  document.title='GT-1000 Editor para Linux';$('#status').textContent='Pronto.';$('#devname').textContent='Desligado'}
 /* ================= util ================= */
 const $=s=>document.querySelector(s);
 const el=(t,a={},...k)=>{const e=document.createElement(t);for(const[x,y]of Object.entries(a)){if(x==='class')e.className=y;else if(x.startsWith('on'))e.addEventListener(x.slice(2),y);else if(y!==undefined&&y!==null)e.setAttribute(x,y)}for(const c of k.flat()){if(c!=null)e.append(c.nodeType?c:document.createTextNode(c))}return e};
@@ -256,11 +267,11 @@ function patchLabel(i){
 let access=null,inPort=null,outPort=null,devId=0x10,sim=null;
 let lastSend=0;
 const pend=[];  // pending RQ1
-function log(cls,txt){if(!$('#chkLog').checked)return;const L=$('#log');L.append(el('div',{class:cls},txt));while(L.childNodes.length>400)L.firstChild.remove();L.scrollTop=L.scrollHeight}
+function log(cls,txt){if(!$('#chkLog').checked)return;const lg=$('#log');lg.append(el('div',{class:cls},txt));while(lg.childNodes.length>400)lg.firstChild.remove();lg.scrollTop=lg.scrollHeight}
 function status(t,cls){$('#status').textContent=t;$('#status').className=cls||''}
 function progress(f){const P=$('#prog');if(f==null){P.style.display='none';return}P.style.display='block';P.firstChild.style.width=(f*100).toFixed(1)+'%'}
 function rawSend(msg,gap=12){
-  if(!outPort)throw new Error('sem saída MIDI');
+  if(!outPort)throw new Error(L('no MIDI output','sem saída MIDI'));
   const now=performance.now();const t=Math.max(now,lastSend+gap);lastSend=t;
   outPort.send(msg,t);
   log('o','→ '+hex(msg.length>40?msg.slice(0,40):msg)+(msg.length>40?' … ('+msg.length+' B)':''));
@@ -274,7 +285,7 @@ function rq1(addr,size,tries=3){
     const go=()=>{
       attempt++;
       const r={addr,size,buf:new Uint8Array(size),got:0,res,rej,t:null};
-      r.t=setTimeout(()=>{const k=pend.indexOf(r);if(k>=0)pend.splice(k,1);if(attempt<tries)go();else rej(new Error('Sem resposta a RQ1 '+hex(to4(addr))))},attempt===1?700:1200);
+      r.t=setTimeout(()=>{const k=pend.indexOf(r);if(k>=0)pend.splice(k,1);if(attempt<tries)go();else rej(new Error(L('No reply to RQ1 ','Sem resposta a RQ1 ')+hex(to4(addr))))},attempt===1?700:1200);
       pend.push(r);
       const body=[...to4(addr),...to4(size)];
       rawSend([0xF0,0x41,devId,...MODEL,0x11,...body,checksum(body),0xF7],8);
@@ -302,9 +313,9 @@ let idWait=null;
 function identify(){return new Promise(res=>{idWait=res;rawSend([0xF0,0x7E,0x7F,0x06,0x01,0xF7]);setTimeout(()=>{if(idWait){idWait=null;res(false)}},1200)})}
 
 async function initMidi(){
-  if(!navigator.requestMIDIAccess){status('Este navegador não suporta Web MIDI. Usa o Chromium ou o Google Chrome.','warn');return}
+  if(!navigator.requestMIDIAccess){status(L('This browser does not support Web MIDI. Use Chromium or Google Chrome.','Este navegador não suporta Web MIDI. Usa o Chromium ou o Google Chrome.'),'warn');return}
   try{access=await navigator.requestMIDIAccess({sysex:true})}
-  catch(e){status('Acesso MIDI recusado ('+e.message+'). Autoriza “dispositivos MIDI” para esta página.','warn');return}
+  catch(e){status(L('MIDI access denied (','Acesso MIDI recusado (')+e.message+L('). Allow “MIDI devices” for this page.','). Autoriza “dispositivos MIDI” para esta página.'),'warn');return}
   access.onstatechange=fillPorts;fillPorts();
 }
 function fillPorts(){
@@ -319,19 +330,19 @@ async function connect(){
   disconnect();
   if(!access){await initMidi();if(!access)return}
   inPort=access.inputs.get($('#inSel').value);outPort=access.outputs.get($('#outSel').value);
-  if(!inPort||!outPort){status('Escolhe as portas MIDI de entrada e saída.','warn');return}
+  if(!inPort||!outPort){status(L('Choose the MIDI input and output ports.','Escolhe as portas MIDI de entrada e saída.'),'warn');return}
   inPort.onmidimessage=onMsg;
   await afterConnect(inPort.name);
 }
 async function afterConnect(name){
-  status('A identificar a pedaleira…');
+  status(L('Identifying the unit…','A identificar a pedaleira…'));
   const ok=await identify();
-  if(!ok){status('Sem resposta ao pedido de identificação. Confirma as portas e se o cabo USB/MIDI está ligado.','warn');setConn(false,name+' (sem resposta)');return}
+  if(!ok){status(L('No reply to the identity request. Check the ports and that the USB/MIDI cable is connected.','Sem resposta ao pedido de identificação. Confirma as portas e se o cabo USB/MIDI está ligado.'),'warn');setConn(false,name+L(' (no reply)',' (sem resposta)'));return}
   setConn(true,MODEL_KIND+' · '+name);
   try{const s=SYS.find(x=>x.def==='SystemCommon');const b=await rq1(s.addr,4);curPatch=dec(b,0,4)}catch(e){}
   await readPatch();
 }
-function disconnect(){if(inPort)inPort.onmidimessage=null;inPort=outPort=null;sim=null;setConn(false,'Desligado')}
+function disconnect(){if(inPort)inPort.onmidimessage=null;inPort=outPort=null;sim=null;setConn(false,L('Disconnected','Desligado'))}
 function setConn(on,txt){$('#dot').classList.toggle('on',on);$('#devname').textContent=txt;for(const b of['#btnRead','#btnWrite','#btnNames'])$(b).disabled=!on;renderList()}
 const connected=()=>!!outPort&&$('#dot').classList.contains('on');
 
@@ -339,17 +350,17 @@ const connected=()=>!!outPort&&$('#dot').classList.contains('on');
 let busy=false;
 async function withBusy(fn){if(busy)return;busy=true;try{await fn()}catch(e){status(e.message,'warn');console.error(e)}finally{busy=false;progress(null)}}
 function readPatch(){return withBusy(async()=>{
-  status('A ler o patch…');
+  status(L('Reading patch…','A ler o patch…'));
   for(let i=0;i<SUBS.length;i++){const s=SUBS[i];
     if(MODEL_KIND==='GT-1000CORE'&&/^fx4/.test(s.name)){DATA[s.key]=DATA[s.key]||defaultBytes(s);continue}
     DATA[s.key]=await rq1(subAddr(s),s.size);progress((i+1)/SUBS.length)}
-  status('Patch lido'+(curPatch!=null?' ('+patchLabel(curPatch)+')':'')+'.');
+  status(L('Patch read','Patch lido')+(curPatch!=null?' ('+patchLabel(curPatch)+')':'')+'.');
   enableFile();renderAll();
 })}
 function readNames(){return withBusy(async()=>{
-  status('A ler nomes dos patches de utilizador…');
+  status(L('Reading user patch names…','A ler nomes dos patches de utilizador…'));
   for(let i=0;i<250;i++){const b=await rq1(userBase('Patch',i),16);NAMES[i]=String.fromCharCode(...b).trimEnd();progress((i+1)/250);if(i%10===9)renderList()}
-  renderList();status('Lista lida.');
+  renderList();status(L('List read.','Lista lida.'));
 })}
 async function selectPatch(i){
   if(!connected()||busy)return;
@@ -360,15 +371,15 @@ function sendAllTemp(){
   for(const s of SUBS){const b=DATA[s.key];if(!b)continue;if(MODEL_KIND==='GT-1000CORE'&&/^fx4/.test(s.name))continue;dt1Chunked(subAddr(s),b,20)}
 }
 function writeUser(i){return withBusy(async()=>{
-  status('A gravar em '+patchLabel(i)+'…');let k=0;
+  status(L('Writing to ','A gravar em ')+patchLabel(i)+'…');let k=0;
   for(const s of SUBS){const b=DATA[s.key];k++;if(!b)continue;if(MODEL_KIND==='GT-1000CORE'&&/^fx4/.test(s.name))continue;
     dt1Chunked(userBase(s.area,i)+s.off,b,35);progress(k/SUBS.length);
     if(k%8===0)await sleep(Math.max(0,lastSend-performance.now()))}
   await sleep(Math.max(0,lastSend-performance.now())+200);
-  // verificar o nome
+  // verify the name
   try{const b=await rq1(userBase('Patch',i),16);NAMES[i]=String.fromCharCode(...b).trimEnd()}catch(e){}
   renderList();
-  const want=nameOf();status(NAMES[i]===want?'Gravado em '+patchLabel(i)+' e verificado.':'Gravação enviada para '+patchLabel(i)+', mas a verificação do nome não coincide — confirma na pedaleira.',NAMES[i]===want?'':'warn');
+  const want=nameOf();status(NAMES[i]===want?L('Written to '+patchLabel(i)+' and verified.','Gravado em '+patchLabel(i)+' e verificado.'):L('Write sent to '+patchLabel(i)+', but the name check does not match — please check on the unit.','Gravação enviada para '+patchLabel(i)+', mas a verificação do nome não coincide — confirma na pedaleira.'),NAMES[i]===want?'':'warn');
 })}
 
 /* ================= parameter edit ================= */
@@ -406,14 +417,14 @@ const CHAIN=[ // [short label, view id, color]
 
 const SVGNS='http://www.w3.org/2000/svg';
 const ICON={
- dyn:'M3 16 L11 16 L15 6 L31 6',             // compressor: subida que achata
- drv:'M3 14 L8 14 L11 4 L15 18 L19 4 L23 18 L26 14 L31 14', // forma recortada
- amp:'M5 4 H29 V18 H5 Z M9 8 H25 M9 12 H25', // cabeça de amplificador
- ns:'M3 11 H12 M12 4 V18 M22 4 V18 M22 11 H31', // porta
- eq:'M7 18 V10 M13 18 V5 M19 18 V12 M25 18 V7',   // barras
- mod:'M3 11 C7 2 11 2 15 11 S23 20 27 11 S31 6 31 6', // onda
- dly:'M5 11 h1 M12 11 h1 M19 11 h1 M26 11 h1 M5 6 V16',  // repetições
- rev:'M6 18 A12 12 0 0 1 28 18 M10 18 A8 8 0 0 1 24 18 M14 18 A4 4 0 0 1 20 18', // arcos
+ dyn:'M3 16 L11 16 L15 6 L31 6',             // compressor: rise that flattens
+ drv:'M3 14 L8 14 L11 4 L15 18 L19 4 L23 18 L26 14 L31 14', // clipped wave
+ amp:'M5 4 H29 V18 H5 Z M9 8 H25 M9 12 H25', // amp head
+ ns:'M3 11 H12 M12 4 V18 M22 4 V18 M22 11 H31', // gate
+ eq:'M7 18 V10 M13 18 V5 M19 18 V12 M25 18 V7',   // bars
+ mod:'M3 11 C7 2 11 2 15 11 S23 20 27 11 S31 6 31 6', // wave
+ dly:'M5 11 h1 M12 11 h1 M19 11 h1 M26 11 h1 M5 6 V16',  // repeats
+ rev:'M6 18 A12 12 0 0 1 28 18 M10 18 A8 8 0 0 1 24 18 M14 18 A4 4 0 0 1 20 18', // arcs
  ped:'M5 18 L29 18 L25 6 Z',                 // pedal
  util:'M6 6 H28 V16 H6 Z M11 11 H23'
 };
@@ -505,15 +516,15 @@ function paramRow(sub,p,defKey,sysAddr){
     const kw=knob(p,v,nv=>{setP(sub,p,nv,sysAddr);vt.textContent=fmt(p,nv)});
     const k=kw.knob;
     const edit=async()=>{const inp=el('input',{type:'number',min:p.min,max:p.max,value:getP(sub.key,p)??p.min,style:'width:120px'});
-      const ok=await ask(name,el('div',{},el('p',{class:'note'},'Valor interno ('+p.min+'–'+p.max+'), atual: '+fmt(p,getP(sub.key,p))),inp));
+      const ok=await ask(name,el('div',{},el('p',{class:'note'},L('Internal value (','Valor interno (')+p.min+'–'+p.max+L('), current: ','), atual: ')+fmt(p,getP(sub.key,p))),inp));
       const x=inp.value;if(ok&&x!==''&&!isNaN(+x))k.setValue(+x)};
-    k.ondblclick=edit;vt.ondblclick=edit;vt.title='Duplo clique para escrever o valor';
+    k.ondblclick=edit;vt.ondblclick=edit;vt.title=L('Double-click to type a value','Duplo clique para escrever o valor');
     row.append(kw);
     if(p.note&&p.note.length<80)row.title=p.note;
   }
   return row;
 }
-// secção: interruptor + TYPE na barra; o resto em botões rotativos
+// section: switch + TYPE in the bar; everything else as knobs
 function paramGrid(sub,params,sysAddr,opts={}){
   const wrap=el('div',{class:'sect'});
   if(opts.title)wrap.append(el('h3',{},opts.title));
@@ -521,37 +532,37 @@ function paramGrid(sub,params,sysAddr,opts={}){
   const ps=params.filter(p=>visible(p)&&!p.chain);
   const top=opts.bar===false?[]:ps.filter(p=>(isOnOffP(p)&&/^(FX )?SW$|ON\/OFF$/.test(p.name))||(isSelP(p)&&/TYPE$/.test(p.name)));
   for(const p of top)bar.append(paramRow(sub,p,null,sysAddr));
-  // botões rotativos primeiro, depois seletores e interruptores
+  // knobs first, then selectors and switches
   const rest=ps.filter(p=>!top.includes(p));
   const order=p=>isSelP(p)||isOnOffP(p)?1:0;
   rest.sort((x,y)=>order(x)-order(y)||x.off-y.off);
   for(const p of rest)g.append(paramRow(sub,p,null,sysAddr));
   if(bar.childNodes.length)wrap.append(bar);
   if(g.childNodes.length)wrap.append(g);
-  if(!ps.length)wrap.append(el('div',{class:'empty',style:'padding:14px'},'Sem parâmetros editáveis neste bloco.'));
+  if(!ps.length)wrap.append(el('div',{class:'empty',style:'padding:14px'},L('No editable parameters in this block.','Sem parâmetros editáveis neste bloco.')));
   return wrap;
 }
-function needData(){return el('div',{class:'empty'},'Ainda não há dados. Liga a pedaleira e carrega em “Ler”, abre um ficheiro, ou experimenta o modo Demo.')}
+function needData(){return el('div',{class:'empty'},L('No data yet. Connect the unit and click “Read”, open a file, or try Demo mode.','Ainda não há dados. Liga a pedaleira e carrega em “Ler”, abre um ficheiro, ou experimenta o modo Demo.'))}
 function renderPanel(){
   const P=$('#panel');P.innerHTML='';
   const haveData=!!DATA[SUBN.common.key];
   if(TAB==='fx'){
     if(!haveData){P.append(needData());return}
     const v=getView(SEL);
-    if(!v){P.append(el('div',{class:'empty'},'Este elemento da cadeia ('+(CHAIN.find(c=>c[1]===SEL)||[SEL])[0]+') não tem parâmetros próprios.'));return}
+    if(!v){P.append(el('div',{class:'empty'},L('This chain element (','Este elemento da cadeia (')+(CHAIN.find(c=>c[1]===SEL)||[SEL])[0]+L(') has no parameters of its own.',') não tem parâmetros próprios.')));return}
     const col=(CHAIN.find(c=>c[1]===SEL)||[])[2]||'#777';
     const head=el('div',{class:'bhead',style:'--c:'+col},el('h2',{},v.title));
     P.append(head);
     v.secs.forEach((sec,i)=>{const s=subFor(sec);if(!s||!DATA[s.key])return;
       let params=(sec.def?DEFS[sec.def]:DEFS[s.def]).params;
       if(!sec.def&&sec.filter)params=params.filter(sec.filter);
-      if(i===0){ // interruptor e TYPE do bloco vão para o cabeçalho
+      if(i===0){ // the block's switch and TYPE go into the header
         const top=params.filter(p=>visible(p)&&((isOnOffP(p)&&/^(FX )?SW$|ON\/OFF$/.test(p.name))||(isSelP(p)&&/TYPE$/.test(p.name))));
         for(const p of top)head.append(paramRow(s,p));
         params=params.filter(p=>!top.includes(p));
         if(!params.some(p=>visible(p)&&!p.chain))return;
       }
-      P.append(paramGrid(s,params,undefined,{title:sec.title||(i===0?'Parâmetros':'')}));
+      P.append(paramGrid(s,params,undefined,{title:sec.title||(i===0?L('Parameters','Parâmetros'):'')}));
     });
   }else if(TAB==='master'){
     if(!haveData){P.append(needData());return}
@@ -559,34 +570,34 @@ function renderPanel(){
     const s=SUBN.efct;P.append(paramGrid(s,DEFS[s.def].params.filter(pref('MASTER:','CONTROL/ASSIGN:','BASS MODE','FX EXPANSION','MAIN CH SELECT','SUB CH SELECT','ROUTING'))));
   }else if(TAB==='common'){
     if(!haveData){P.append(needData());return}
-    P.append(el('h2',{},'Patch — definições comuns'));
+    P.append(el('h2',{},L('Patch — common settings','Patch — definições comuns')));
     const s=SUBN.common;P.append(paramGrid(s,DEFS[s.def].params.filter(p=>!/^Patch Name/.test(p.name))));
     P.append(el('h3',{},'LEDs'));const l=SUBN.led;if(l&&DATA[l.key])P.append(paramGrid(l,DEFS[l.def].params));
   }else if(TAB==='assign'){
     if(!haveData){P.append(needData());return}
     P.append(el('h2',{},'Assigns'));
     const sel=el('select');for(let i=1;i<=16;i++)sel.append(el('option',{value:i},'Assign '+i));sel.value=ASSIGN_N;sel.onchange=()=>{ASSIGN_N=+sel.value;renderPanel()};
-    P.append(el('div',{class:'ptools'},sel,el('span',{class:'note'},'TARGET e alguns intervalos aparecem como valor interno (o documento da Roland remete para tabelas à parte).')));
+    P.append(el('div',{class:'ptools'},sel,el('span',{class:'note'},L('TARGET and some ranges are shown as internal values (the Roland document refers to separate tables).','TARGET e alguns intervalos aparecem como valor interno (o documento da Roland remete para tabelas à parte).'))));
     const s=SUBN['assign'+ASSIGN_N];if(s&&DATA[s.key])P.append(paramGrid(s,DEFS[s.def].params));
   }else if(TAB==='adv'){
     if(!haveData){P.append(needData());return}
-    P.append(el('h2',{},'Avançado — todos os blocos do patch'));
+    P.append(el('h2',{},L('Advanced — all patch blocks','Avançado — todos os blocos do patch')));
     const sel=el('select');for(const s of SUBS)sel.append(el('option',{value:s.key},s.area+' › '+s.name));
     ADV_KEY=ADV_KEY||SUBS[0].key;sel.value=ADV_KEY;sel.onchange=()=>{ADV_KEY=sel.value;renderPanel()};
     const s=SUBS.find(x=>x.key===ADV_KEY);
-    P.append(el('div',{class:'ptools'},sel,el('span',{class:'note'},'Endereço temporário: '+hex(to4(subAddr(s)))+' · '+s.size+' bytes · '+s.def)));
+    P.append(el('div',{class:'ptools'},sel,el('span',{class:'note'},L('Temporary address: ','Endereço temporário: ')+hex(to4(subAddr(s)))+' · '+s.size+' bytes · '+s.def)));
     if(DATA[s.key])P.append(paramGrid(s,DEFS[s.def].params));
   }else if(TAB==='sys'){
-    P.append(el('h2',{},'Sistema'));
-    P.append(el('p',{class:'note warn'},'Estas definições são globais da pedaleira (não pertencem ao patch). As alterações são enviadas de imediato.'));
+    P.append(el('h2',{},L('System','Sistema')));
+    P.append(el('p',{class:'note warn'},L('These are global settings of the unit (not part of the patch). Changes are sent immediately.','Estas definições são globais da pedaleira (não pertencem ao patch). As alterações são enviadas de imediato.')));
     const sel=el('select');for(const s of SYS)sel.append(el('option',{value:s.key},s.name+'  ['+s.def+']'));
     SYS_KEY=SYS_KEY||SYS[0].key;sel.value=SYS_KEY;sel.onchange=()=>{SYS_KEY=sel.value;renderPanel()};
     const s=SYS.find(x=>x.key===SYS_KEY);
-    const btn=el('button',{disabled:connected()?null:''},'Ler da pedaleira');
-    btn.onclick=()=>withBusy(async()=>{DATA[s.key]=await rq1(s.addr,s.size);status('Lido: '+s.name);renderPanel()});
+    const btn=el('button',{disabled:connected()?null:''},L('Read from unit','Ler da pedaleira'));
+    btn.onclick=()=>withBusy(async()=>{DATA[s.key]=await rq1(s.addr,s.size);status(L('Read: ','Lido: ')+s.name);renderPanel()});
     P.append(el('div',{class:'ptools'},sel,btn,el('span',{class:'note'},hex(to4(s.addr))+' · '+s.size+' bytes')));
     if(DATA[s.key])P.append(paramGrid(s,DEFS[s.def].params,s.addr));
-    else P.append(el('div',{class:'empty'},connected()?'Carrega em “Ler da pedaleira”.':'Liga a pedaleira para ler as definições de sistema.'));
+    else P.append(el('div',{class:'empty'},connected()?L('Click “Read from unit”.','Carrega em “Ler da pedaleira”.'):L('Connect the unit to read the system settings.','Liga a pedaleira para ler as definições de sistema.')));
   }
 }
 function chainVals(){
@@ -602,12 +613,12 @@ function renderChain(){
   cv.forEach((val,idx)=>{
     const c=CHAIN[val];if(!c)return;const [lab,id,col]=c;
     if(val===44||(MODEL_KIND==='GT-1000CORE'&&val===20))return;
-    if(!col){const m=el('div',{class:'mk'+(id&&id===SEL?' sel':''),title:'Posição '+(idx+1)},lab);if(id)m.onclick=()=>{SEL=id;setTab('fx')};else m.style.cursor='default';box.append(m);return}
+    if(!col){const m=el('div',{class:'mk'+(id&&id===SEL?' sel':''),title:L('Position ','Posição ')+(idx+1)},lab);if(id)m.onclick=()=>{SEL=id;setTab('fx')};else m.style.cursor='default';box.append(m);return}
     const oo=onOffParam(id);const on=oo?!!getP(oo.s.key,oo.p):true;
-    const led=el('button',{class:'led',title:'Ligar/desligar (interruptor)'});
+    const led=el('button',{class:'led',title:L('On/off (footswitch)','Ligar/desligar (interruptor)')});
     led.onclick=e=>{e.stopPropagation();if(oo){setP(oo.s,oo.p,on?0:1);renderChain();if(SEL===id)renderPanel()}};
     const sub=tileSub(id);
-    const t=el('div',{class:'tile'+(on?' on':'')+(SEL===id?' sel':''),style:'--c:'+col,title:lab+(sub?' — '+sub:'')+' (posição '+(idx+1)+')'},
+    const t=el('div',{class:'tile'+(on?' on':'')+(SEL===id?' sel':''),style:'--c:'+col,title:lab+(sub?' — '+sub:'')+L(' (position ',' (posição ')+(idx+1)+')'},
       el('div',{class:'lamp'}),icon(col),el('div',{class:'t'},lab),el('div',{class:'s'},sub),led);
     t.onclick=()=>{SEL=id;setTab('fx')};
     box.append(t);
@@ -617,8 +628,8 @@ function renderChain(){
   const idx=cv.findIndex(v=>CHAIN[v]&&CHAIN[v][1]===SEL);
   if(idx>=0){
     const mv=d=>()=>moveChain(idx,d);
-    tools.append(el('span',{},'Mover “'+CHAIN[cv[idx]][0]+'” na cadeia:'),el('button',{onclick:mv(-1)},'◀'),el('button',{onclick:mv(1)},'▶'),
-      el('span',{},'A pedaleira recusa ordens inválidas (p.ex. divisores/misturadores fora de sítio).'));
+    tools.append(el('span',{},L('Move “','Mover “')+CHAIN[cv[idx]][0]+L('” in the chain:','” na cadeia:')),el('button',{onclick:mv(-1)},'◀'),el('button',{onclick:mv(1)},'▶'),
+      el('span',{},L('The unit rejects invalid orders (e.g. dividers/mixers out of place).','A pedaleira recusa ordens inválidas (p.ex. divisores/misturadores fora de sítio).')));
   }
 }
 async function moveChain(idx,d){
@@ -631,13 +642,13 @@ async function moveChain(idx,d){
   dt1(subAddr(s)+p0.off,cv);
   await sleep(150);
   try{const b=await rq1(subAddr(s)+p0.off,49);DATA[s.key].set(b,p0.off);
-    if(hex(b)===hex(old)){status('A pedaleira não aceitou esta ordem da cadeia.','warn')}else status('Cadeia atualizada.')}catch(e){status(e.message,'warn')}
+    if(hex(b)===hex(old)){status(L('The unit did not accept this chain order.','A pedaleira não aceitou esta ordem da cadeia.'),'warn')}else status(L('Chain updated.','Cadeia atualizada.'))}catch(e){status(e.message,'warn')}
   renderChain();
 }
 function renderList(){
-  const L=$('#plist');if(!NAMES.some(n=>n!=null))return;
-  L.innerHTML='';
-  NAMES.forEach((n,i)=>{const d=el('div',{class:i===curPatch?'cur':'',title:'Selecionar na pedaleira'},el('span',{},patchLabel(i)),n??'…');d.onclick=()=>selectPatch(i);L.append(d)});
+  const box=$('#plist');if(!NAMES.some(n=>n!=null))return;
+  box.innerHTML='';
+  NAMES.forEach((n,i)=>{const d=el('div',{class:i===curPatch?'cur':'',title:L('Select on the unit','Selecionar na pedaleira')},el('span',{},patchLabel(i)),n??'…');d.onclick=()=>selectPatch(i);box.append(d)});
 }
 function renderLcd(){$('#pnum').textContent=curPatch!=null?patchLabel(curPatch):(DATA[SUBN.common.key]?'TEMP':'---')}
 function renderAll(){$('#pname').value=nameOf();renderLcd();renderChain();renderPanel();renderList()}
@@ -659,7 +670,7 @@ function exportSyx(){
   download(safe(nameOf())+'.syx',new Blob([new Uint8Array(out)],{type:'application/octet-stream'}));
 }
 function importBytesAt(addr,data){
-  // normaliza endereços de patches de utilizador para o temporário
+  // map user-patch addresses onto the temporary patch
   let a=addr,area=null,rel=null;
   for(const ar of ['Patch','Patch2','Patch3']){const b=AREA_BASE[ar];if(a>=b&&a<b+16384){area=ar;rel=a-b}}
   if(!area&&a>=A4(0x20,0,0,0)&&a<A4(0x26,0,0,0)){const slot=Math.floor((a-A4(0x20,0,0,0))/16384);rel=(a-A4(0x20,0,0,0))%16384;area=slot<250?'Patch':slot<500?'Patch2':'Patch3'}
@@ -673,16 +684,16 @@ async function openFile(f){
   if(buf[0]===0xF0){let n=0,i=0;
     while(i<buf.length){if(buf[i]!==0xF0){i++;continue}let j=i;while(j<buf.length&&buf[j]!==0xF7)j++;
       const m=buf.slice(i,j+1);if(m[1]===0x41&&m[6]===0x4F&&m[7]===0x12)n+=importBytesAt(A4(m[8],m[9],m[10],m[11]),m.slice(12,m.length-2));i=j+1}
-    if(!n){status('O ficheiro .syx não tem dados de patch do GT-1000.','warn');return}
+    if(!n){status(L('This .syx file has no GT-1000 patch data.','O ficheiro .syx não tem dados de patch do GT-1000.'),'warn');return}
   }else{
-    let o;try{o=JSON.parse(new TextDecoder().decode(buf))}catch(e){status('Ficheiro não reconhecido.','warn');return}
-    if(o.format!=='gt1000-linux-editor'){status('Este JSON não é um patch deste editor (ficheiros .tsl do Tone Studio ainda não são suportados).','warn');return}
+    let o;try{o=JSON.parse(new TextDecoder().decode(buf))}catch(e){status(L('File not recognised.','Ficheiro não reconhecido.'),'warn');return}
+    if(o.format!=='gt1000-linux-editor'){status(L('This JSON is not a patch from this editor (Tone Studio .tsl files are not supported yet).','Este JSON não é um patch deste editor (ficheiros .tsl do Tone Studio ainda não são suportados).'),'warn');return}
     for(const [k,h] of Object.entries(o.data)){const s=SUBS.find(x=>x.key===k);if(!s)continue;const b=defaultBytes(s);const v=h.split(' ').map(x=>parseInt(x,16));b.set(v.slice(0,s.size));DATA[s.key]=b}
   }
   for(const s of SUBS)if(!DATA[s.key])DATA[s.key]=defaultBytes(s);
   enableFile();renderAll();
-  if(connected()){if(await ask('Enviar para a pedaleira?','Queres enviar “'+nameOf()+'” para o patch atual (temporário) da pedaleira? Não fica gravado até usares “Gravar…”.')){sendAllTemp();status('Patch enviado para a pedaleira (temporário).')}}
-  else status('Ficheiro aberto: '+f.name);
+  if(connected()){if(await ask(L('Send to the unit?','Enviar para a pedaleira?'),L('Send “'+nameOf()+'” to the current (temporary) patch on the unit? It is not stored until you use “Write…”.','Queres enviar “'+nameOf()+'” para o patch atual (temporário) da pedaleira? Não fica gravado até usares “Gravar…”.'))){sendAllTemp();status(L('Patch sent to the unit (temporary).','Patch enviado para a pedaleira (temporário).'))}}
+  else status(L('File opened: ','Ficheiro aberto: ')+f.name);
 }
 
 /* ================= dialog ================= */
@@ -691,8 +702,8 @@ function ask(title,body,okText='OK'){return new Promise(res=>{const d=$('#dlg');
 async function writeDialog(){
   const sel=el('select');for(let i=0;i<250;i++)sel.append(el('option',{value:i},patchLabel(i)+'  '+(NAMES[i]??'')));
   if(curPatch!=null&&curPatch<250)sel.value=curPatch;
-  const body=el('div',{},el('p',{},'Gravar “'+nameOf()+'” na memória:'),sel,el('p',{class:'note warn'},'O conteúdo dessa memória será substituído.'));
-  if(await ask('Gravar patch',body,'Gravar'))await writeUser(+sel.value);
+  const body=el('div',{},el('p',{},L('Write “'+nameOf()+'” to memory:','Gravar “'+nameOf()+'” na memória:')),sel,el('p',{class:'note warn'},L('The contents of that memory will be replaced.','O conteúdo dessa memória será substituído.')));
+  if(await ask(L('Write patch','Gravar patch'),body,L('Write','Gravar')))await writeUser(+sel.value);
 }
 
 /* ================= defaults + demo simulator ================= */
@@ -740,9 +751,9 @@ class Sim{
   }
 }
 async function startDemo(){
-  disconnect();sim=new Sim();inPort={name:'Simulador',set onmidimessage(f){sim.onmidimessage=f},get onmidimessage(){return sim.onmidimessage}};
+  disconnect();sim=new Sim();inPort={name:L('Simulator','Simulador'),set onmidimessage(f){sim.onmidimessage=f},get onmidimessage(){return sim.onmidimessage}};
   outPort={send:(m)=>sim.send(Array.from(m))};inPort.onmidimessage=onMsg;
-  await afterConnect('modo demo (simulador)');
+  await afterConnect(L('demo mode (simulator)','modo demo (simulador)'));
 }
 
 /* ================= wiring ================= */
@@ -759,6 +770,10 @@ $('#pname').onchange=e=>{setName(e.target.value);renderList()};
 $('#chkLog').onchange=e=>{$('#log').style.display=e.target.checked?'block':'none'};
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
 $('#inSel').onfocus=$('#outSel').onfocus=()=>{if(!access)initMidi()};
+applyLang();
+$('#langSel').value=LANG;
+$('#langSel').onchange=e=>{try{localStorage.setItem('gt1000-lang',e.target.value)}catch(_){}
+  const u=new URL(location.href);u.searchParams.set('lang',e.target.value);location.replace(u.href)};
 renderPanel();
 initMidi();
 window.__gt={DATA,SUBS,SUBN,DEFS,SYS,getView,dec,enc,rq1,checksum,A4,userBase,subAddr,sim:()=>sim,names:NAMES};

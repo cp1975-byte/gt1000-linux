@@ -18,11 +18,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Gerar o HTML
+      - name: Build the HTML
         run: node scripts/build-html.mjs
-      - name: Verificar o mapa de parâmetros
+      - name: Check the parameter map
         run: node tests/check-map.mjs
-      - name: Teste de ponta a ponta (simulador MIDI no Chromium)
+      - name: End-to-end test (MIDI simulator in Chromium)
         run: |
           pip install playwright
           python -m playwright install --with-deps chromium
@@ -40,12 +40,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Ferramentas de empacotamento (pacman)
+      - name: Packaging tools (pacman)
         run: sudo apt-get update && sudo apt-get install -y libarchive-tools
       - run: npm install --no-audit --no-fund
-      - name: Gerar HTML
+      - name: Build HTML
         run: node scripts/build-html.mjs
-      - name: Construir deb, pacman, AppImage e tar.gz
+      - name: Build deb, pacman, AppImage and tar.gz
         shell: bash
         run: |
           fail=0
@@ -56,7 +56,7 @@ jobs:
             else
               fail=1
               echo "$t: FALHOU"
-              # anotações públicas com o fim do registo (visíveis sem sessão)
+              # public annotations with the tail of the log (visible without signing in)
               tail -n 25 "build-$t.log" | sed 's/%/%25/g' | while IFS= read -r l; do echo "::error title=$t::$l"; done
             fi
             cat "build-$t.log"
@@ -90,11 +90,11 @@ jobs:
     runs-on: ubuntu-latest
     container: fedora:latest
     steps:
-      - name: Dependências
+      - name: Dependencies
         run: dnf install -y nodejs npm rpm-build git libxcrypt-compat findutils
       - uses: actions/checkout@v4
       - run: npm install --no-audit --no-fund
-      - name: Construir rpm (x86_64 e aarch64, spec próprio)
+      - name: Build rpm (x86_64 and aarch64, own spec)
         shell: bash
         run: |
           if ! packaging/rpm/build-rpm.sh > build-rpm.log 2>&1; then
@@ -117,7 +117,7 @@ jobs:
     runs-on: ubuntu-latest
     container: archlinux:latest
     steps:
-      - name: Dependências
+      - name: Dependencies
         run: pacman -Syu --noconfirm base-devel git nodejs
       - uses: actions/checkout@v4
       - name: makepkg (pacote nativo Arch com electron do sistema)
