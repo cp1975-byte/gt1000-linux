@@ -8,7 +8,8 @@ Editor livre e open-source para **BOSS GT-1000 / GT-1000CORE**, feito para Linux
 
 ## Funcionalidades
 
-- Mostra a cadeia de efeitos do patch: ligar e desligar blocos, mudar a ordem
+- Interface tipo pedaleira: cadeia de efeitos com pedais (interruptor em cada um), ecrã LCD com número e nome do patch, botões rotativos (arrastar, roda do rato, setas, duplo clique para escrever o valor)
+- Mudar a ordem da cadeia e ligar/desligar blocos
 - Edição em tempo real de todos os blocos: COMP, DS1/2, AIRD Preamp 1/2, NS, EQ1–4, FX1–4 (os 34 tipos), Chorus, Delay1–4, Master Delay, Reverb, Pedal FX, Foot Volume, Send/Return, Looper, Speaker Sim, Divider/Mixer, Master, Assigns 1–16, LEDs
 - Lista dos 250 patches de utilizador; clicar num patch seleciona-o na pedaleira
 - Gravação numa memória de utilizador, com verificação

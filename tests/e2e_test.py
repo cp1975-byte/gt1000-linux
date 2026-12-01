@@ -66,8 +66,8 @@ async def main():
         check(await mem(addr(0x10, 0, 0x12, 1)) == 3, 'COMP TYPE em 10 00 12 01')
 
         await pg.click('.tile:has(.t:text-is("DLY1"))')
-        r = pg.locator('.prm:has(label:text-is("TIME")) input[type=range]')
-        await r.evaluate("e=>{e.value=1234;e.dispatchEvent(new Event('input'))}"); await pg.wait_for_timeout(200)
+        k = pg.locator('.prm:has(label:text-is("TIME")) .knob')
+        await k.evaluate("e=>e.setValue(1234)"); await pg.wait_for_timeout(200)
         nib = [await mem(addr(0x10, 0, 0x1D, i)) for i in range(1, 5)]
         check(nib == [0, 4, 13, 2], 'DELAY1 TIME=1234 em 4 nibbles')
 
@@ -120,6 +120,16 @@ async def main():
         await pg.click('#tabs button[data-tab=sys]'); await pg.click('#panel .ptools button'); await pg.wait_for_timeout(800)
         check(await pg.eval_on_selector_all('#panel .prm', 'e=>e.length') > 5, 'separador sistema (ler da pedaleira)')
 
+        # botão rotativo: roda do rato e teclado
+        await pg.click('#tabs button[data-tab=fx]'); await pg.click('.tile:has(.t:text-is("REV"))')
+        kn = pg.locator('#panel .knob').first
+        before = await kn.evaluate('e=>e.getValue()')
+        await kn.focus(); await pg.keyboard.press('ArrowUp'); await pg.keyboard.press('ArrowUp')
+        await kn.hover(); await pg.mouse.wheel(0, -100); await pg.wait_for_timeout(150)
+        check(await kn.evaluate('e=>e.getValue()') > before, 'botão rotativo responde a teclado e roda do rato')
+        box = await kn.bounding_box(); v0 = await kn.evaluate('e=>e.getValue()')
+        await pg.mouse.move(box['x']+20, box['y']+20); await pg.mouse.down(); await pg.mouse.move(box['x']+20, box['y']-40, steps=5); await pg.mouse.up()
+        check(await kn.evaluate('e=>e.getValue()') > v0, 'botão rotativo responde a arrastar')
         check(not errs, 'sem erros JavaScript' + ('' if not errs else ': ' + '; '.join(errs)))
         await br.close()
     if check.fails:
