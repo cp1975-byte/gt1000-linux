@@ -51,7 +51,8 @@ jobs:
           fail=0
           for t in deb pacman AppImage tar.gz; do
             echo "::group::$t"
-            if npx electron-builder --linux "$t" --publish never > "build-$t.log" 2>&1; then
+            archs="--x64 --arm64"; [ "$t" = pacman ] && archs="--x64"
+            if npx electron-builder --linux "$t" $archs --publish never > "build-$t.log" 2>&1; then
               echo "$t: OK"
             else
               fail=1
