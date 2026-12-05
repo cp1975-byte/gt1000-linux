@@ -14,7 +14,8 @@ A free, open-source editor for the **BOSS GT-1000 / GT-1000CORE**, built for Lin
 
 **Editor**
 - Pedalboard-style screen: effect chain drawn as pedals, LCD with patch number and name, rotary knobs (drag, mouse wheel, arrow keys, double-click to type a value)
-- Click a pedal to select it, click it again to switch it on/off; **drag pedals to reorder the chain**
+- Chain drawn as a signal graph: each **DIV → MIX** splits into two parallel branches (A on top, B below)
+- Click a pedal to select it, click it again to switch it on/off; **drag pedals with the mouse to reorder the chain**, including into and between the A/B branches
 - Live editing of every block: COMP, DS1/2, AIRD Preamp 1/2, NS, EQ1–4, FX1–4 (all 34 types), Chorus, Delay1–4, Master Delay, Reverb, Pedal FX, Foot Volume, Send/Return, Looper, Speaker Sim, Divider/Mixer, Master
 - **USER / PRESET / PEDALBOARD** patch lists; PEDALBOARD mode switches CONTROL MODE and edits the pedalboard directly (GT-1000 only)
 - **WRITE / CLEAR** to any user memory (rename before writing)

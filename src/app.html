@@ -114,6 +114,27 @@ table.ctl{border-collapse:collapse;margin:8px 0 0;width:100%}
 table.ctl td,table.ctl th{padding:6px 10px;border-bottom:1px solid #000;text-align:left;font-size:12px}
 table.ctl th{color:var(--dim);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase}
 table.ctl select{min-width:170px}
+
+/* chain graph: parallel branches between DIV and MIX */
+#chain{display:block!important;position:relative;min-height:0}
+#chain svg.wires{position:absolute;left:0;top:0;pointer-events:none;z-index:0}
+#chain .lane{display:flex;align-items:center;gap:12px;position:relative;z-index:1}
+#chain .lane.top{padding:4px 4px 6px;width:max-content}
+#chain .par{display:flex;flex-direction:column;gap:12px;padding:0 4px}
+#chain .br{min-height:84px}
+#chain .gap{width:56px;height:30px;background:linear-gradient(#5b616d,#5b616d) center/100% 2px no-repeat;border-radius:6px}
+#chain .gap.hot{background-color:#ff3b3b33;outline:2px dashed #ff3b3b}
+#chain .tile .t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:62px}
+#chain .tile{width:66px;height:84px;padding:6px 4px 5px;border-radius:8px}
+#chain .tile svg{width:28px;height:18px;margin-top:9px}
+#chain .tile .t{font-size:11px;margin-top:1px}
+#chain .tile .s{font-size:8.5px;max-width:60px}
+#chain .tile .led{width:24px;height:12px}
+#chain .tile .lamp{top:5px;width:7px;height:7px}
+#chain .mk.round{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;text-align:center;padding:0;font-size:10px;background:radial-gradient(circle at 40% 35%,#3a3f4a,#1b1e24);border:2px solid #5b616d;color:#dfe3ea}
+#chain .mk.round.sel{border-color:var(--acc);color:var(--acc2)}
+#chain .mk.ghost{opacity:.4}
+#chain .io{writing-mode:vertical-rl;transform:rotate(180deg)}
 /* librarian */
 .libbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 14px;background:#17191e;border-bottom:1px solid #000}
 .libcols{flex:1;display:grid;grid-template-columns:240px 1fr 260px;min-height:0}
@@ -658,35 +679,96 @@ function chainVals(){
   const s=SUBN.efct;const b=DATA[s.key];if(!b)return null;
   const p0=findP(s.def,'CHAIN ELEMENT1');return Array.from(b.slice(p0.off,p0.off+49));
 }
+// Parse the 49 chain elements into a graph: DIVn … BRANCHn … MIXn become two parallel lanes (A on top, B below).
+function parseChain(cv){
+  const items=cv.map((v,idx)=>({v,idx})).filter(t=>t.v!==44&&!(MODEL_KIND==='GT-1000CORE'&&t.v===20));
+  let i=0;
+  const seq=stop=>{const out=[];
+    while(i<items.length){const t=items[i];
+      if(stop&&stop.has(t.v))return out;
+      const d=[35,38,41].indexOf(t.v);
+      if(d>=0){i++;const br=36+3*d,mix=37+3*d;
+        const A=seq(new Set([br,mix]));let B=[];
+        let brT=null;if(i<items.length&&items[i].v===br){brT=items[i];i++;B=seq(new Set([mix]))}
+        let m=null;if(i<items.length&&items[i].v===mix){m=items[i];i++}
+        out.push({type:'par',div:t,A,B,mix:m,br:brT});continue}
+      out.push({type:'node',t});i++}
+    return out};
+  return seq(null);
+}
+function chainNode(val,idx){
+  const c=CHAIN[val];const [lab,id,col]=c;
+  if(!col){
+    const round=/^(DIV|MIX)/.test(lab);
+    const m=el('div',{class:'mk'+(round?' round':'')+(id&&id===SEL?' sel':''),title:L('Position ','Posição ')+(idx+1)},round?lab.replace(/(\d)/,' $1'):lab);
+    if(id)m.onclick=()=>{SEL=id;setTab('fx')};else m.style.cursor='default';chainDnD(m,idx);return m}
+  const oo=onOffParam(id);const on=oo?!!getP(oo.s.key,oo.p):true;
+  const led=el('button',{class:'led',title:L('On/off (footswitch)','Ligar/desligar (interruptor)')});
+  led.onclick=e=>{e.stopPropagation();if(oo){setP(oo.s,oo.p,on?0:1);renderChain();if(SEL===id)renderPanel()}};
+  const sub=tileSub(id);
+  const t=el('div',{class:'tile'+(on?' on':'')+(SEL===id?' sel':''),style:'--c:'+col,title:lab+(sub?' — '+sub:'')+L(' (position ',' (posição ')+(idx+1)+')'},
+    el('div',{class:'lamp'}),icon(col),el('div',{class:'t'},lab),el('div',{class:'s'},sub),led);
+  t.onclick=()=>{if(SEL===id&&TAB==='fx'&&oo){setP(oo.s,oo.p,on?0:1);renderChain();renderPanel();return}SEL=id;setTab('fx')};
+  chainDnD(t,idx);return t;
+}
+// an empty branch: dropping a pedal here moves it to chain position `at`
+function gapDrop(g,at){
+  g.addEventListener('dragover',e=>{if(CHAIN_DRAG==null)return;e.preventDefault();g.classList.add('hot')});
+  g.addEventListener('dragleave',()=>g.classList.remove('hot'));
+  g.addEventListener('drop',e=>{if(CHAIN_DRAG==null)return;e.preventDefault();g.classList.remove('hot');const from=CHAIN_DRAG;CHAIN_DRAG=null;
+    const cv=chainVals();let to=at;const [v]=cv.splice(from,1);if(from<to)to--;cv.splice(to,0,v);
+    if(cv[44]!==44){const k=cv.indexOf(44);cv.splice(k,1);cv.splice(44,0,44)}
+    applyChain(cv)});
+}
+function buildLane(list,edges){
+  const box=el('div',{class:'lane'});let first=null,last=null;
+  const link=(a,b,k)=>{if(a&&b)edges.push([a,b,k])};
+  for(const it of list){let f,l;
+    if(it.type==='node'){const n=chainNode(it.t.v,it.t.idx);box.append(n);f=l=n}
+    else{
+      const d=chainNode(it.div.v,it.div.idx);const col=el('div',{class:'par'});
+      const A=buildLane(it.A,edges),B=buildLane(it.B,edges);
+      const m=it.mix?chainNode(it.mix.v,it.mix.idx):el('div',{class:'mk round ghost'},'?');
+      [[A,it.div.idx+1],[B,it.br?it.br.idx+1:null]].forEach(([X,at])=>{X.box.classList.add('br');
+        if(!X.first){const g=el('div',{class:'gap',title:L('Drop a pedal here','Larga aqui um pedal')});if(at!=null)gapDrop(g,at);X.box.append(g);X.first=X.last=g}
+        link(d,X.first,'out');link(X.last,m,'in')});
+      col.append(A.box,B.box);box.append(d,col,m);f=d;l=m}
+    link(last,f,'seq');if(!first)first=f;last=l}
+  return {box,first,last};
+}
+function drawWires(){
+  const box=$('#chain');const svg=box.querySelector('svg.wires');if(!svg||!box._edges)return;
+  const R=box.getBoundingClientRect();svg.setAttribute('width',box.scrollWidth);svg.setAttribute('height',box.scrollHeight);
+  const pos=(n,side)=>{const r=n.getBoundingClientRect();return{x:(side==='r'?r.right:r.left)-R.left+box.scrollLeft,y:r.top+r.height/2-R.top+box.scrollTop}};
+  let d='';
+  for(const [a,b,k] of box._edges){const p=pos(a,'r'),q=pos(b,'l');
+    if(Math.abs(p.y-q.y)<2){d+=`M${p.x},${p.y}H${q.x}`;continue}
+    const x=k==='in'?q.x-10:p.x+10;       // fan-out right after DIV, fan-in right before MIX
+    d+=`M${p.x},${p.y}H${x}V${q.y}H${q.x}`}
+  svg.innerHTML=`<path d="${d}" fill="none" stroke="#5b616d" stroke-width="2" stroke-linejoin="round"/>`;
+}
 function renderChain(){
   const box=$('#chain');const tools=$('#chaintools');
   const cv=chainVals();
   if(!cv){return}
   box.innerHTML='';
-  box.append(el('div',{class:'io'},'INPUT'));
-  cv.forEach((val,idx)=>{
-    const c=CHAIN[val];if(!c)return;const [lab,id,col]=c;
-    if(val===44||(MODEL_KIND==='GT-1000CORE'&&val===20))return;
-    if(!col){const m=el('div',{class:'mk'+(id&&id===SEL?' sel':''),title:L('Position ','Posição ')+(idx+1)},lab);if(id)m.onclick=()=>{SEL=id;setTab('fx')};else m.style.cursor='default';chainDnD(m,idx);box.append(m);return}
-    const oo=onOffParam(id);const on=oo?!!getP(oo.s.key,oo.p):true;
-    const led=el('button',{class:'led',title:L('On/off (footswitch)','Ligar/desligar (interruptor)')});
-    led.onclick=e=>{e.stopPropagation();if(oo){setP(oo.s,oo.p,on?0:1);renderChain();if(SEL===id)renderPanel()}};
-    const sub=tileSub(id);
-    const t=el('div',{class:'tile'+(on?' on':'')+(SEL===id?' sel':''),style:'--c:'+col,title:lab+(sub?' — '+sub:'')+L(' (position ',' (posição ')+(idx+1)+')'},
-      el('div',{class:'lamp'}),icon(col),el('div',{class:'t'},lab),el('div',{class:'s'},sub),led);
-    t.onclick=()=>{if(SEL===id&&TAB==='fx'&&oo){setP(oo.s,oo.p,on?0:1);renderChain();renderPanel();return}SEL=id;setTab('fx')};
-    chainDnD(t,idx);
-    box.append(t);
-  });
-  box.append(el('div',{class:'io'},'OUTPUT'));
+  const edges=[];
+  const inp=el('div',{class:'io'},'INPUT'),out=el('div',{class:'io'},'OUTPUT');
+  const lane=buildLane(parseChain(cv),edges);
+  if(lane.first)edges.push([inp,lane.first,'seq']);if(lane.last)edges.push([lane.last,out,'seq']);
+  const row=el('div',{class:'lane top'},inp,lane.box,out);
+  box.append(Object.assign(document.createElementNS('http://www.w3.org/2000/svg','svg'),{}),row);
+  box.firstChild.setAttribute('class','wires');
+  box._edges=edges;requestAnimationFrame(drawWires);
   tools.innerHTML='';
   const idx=cv.findIndex(v=>CHAIN[v]&&CHAIN[v][1]===SEL);
   if(idx>=0){
     const mv=d=>()=>moveChain(idx,d);
     tools.append(el('span',{},L('Move “','Mover “')+CHAIN[cv[idx]][0]+L('” in the chain:','” na cadeia:')),el('button',{onclick:mv(-1)},'◀'),el('button',{onclick:mv(1)},'▶'),
-      el('span',{},L('Or drag the pedals. Click a selected pedal again to switch it on/off. The unit rejects invalid orders.','Ou arrasta os pedais. Clica de novo num pedal selecionado para o ligar/desligar. A pedaleira recusa ordens inválidas.')));
+      el('span',{},L('Or drag the pedals (also between the A and B branches). Click a selected pedal again to switch it on/off.','Ou arrasta os pedais (também entre os ramos A e B). Clica de novo num pedal selecionado para o ligar/desligar.')));
   }
 }
+window.addEventListener('resize',()=>requestAnimationFrame(drawWires));
 async function moveChain(idx,d){
   const cv=chainVals();const j=idx+d;if(j<0||j>=49||j===44||idx===44)return;
   [cv[idx],cv[j]]=[cv[j],cv[idx]];await applyChain(cv);
