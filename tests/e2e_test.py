@@ -32,6 +32,17 @@ def addr(*b):
     for x in b: v = v * 128 + x
     return v
 
+async def mdrag(pg, src, dst, tx=None, ty=None, modifiers=()):
+    """Drag with real mouse moves (Playwright's drag_to can be too short to start an HTML5 drag)."""
+    await src.scroll_into_view_if_needed(); sb = await src.bounding_box(); db = await dst.bounding_box()
+    sx, sy = sb['x'] + sb['width'] / 2, sb['y'] + sb['height'] / 2
+    ex = db['x'] + (tx if tx is not None else db['width'] / 2); ey = db['y'] + (ty if ty is not None else db['height'] / 2)
+    for m in modifiers: await pg.keyboard.down(m)
+    await pg.mouse.move(sx, sy); await pg.mouse.down()
+    await pg.mouse.move(sx - 10, sy + 2, steps=3); await pg.mouse.move(ex, ey, steps=10); await pg.mouse.up()
+    for m in modifiers: await pg.keyboard.up(m)
+    await pg.wait_for_timeout(400)
+
 def check(cond, msg):
     print(('ok   ' if cond else 'FAIL ') + msg)
     if not cond: check.fails += 1
@@ -114,9 +125,108 @@ async def main():
         if await pg.is_visible('#dlg'): await pg.click('#dlgNo')
         check(await pg.input_value('#pname') == 'TESTE LINUX', 'open .syx')
 
-        for t in ['master', 'common', 'assign', 'adv']:
+        for t in ['master', 'common', 'adv']:
             await pg.click(f'#tabs button[data-tab={t}]'); await pg.wait_for_timeout(150)
-            check(await pg.eval_on_selector_all('#panel .prm', 'e=>e.length') > 5, f'tab {t}')
+            check(await pg.eval_on_selector_all('#panel .prm', 'e=>e.length') >= 3, f'tab {t}')
+        # CTL/EXP
+        await pg.click('#tabs button[data-tab=assign]'); await pg.wait_for_timeout(150)
+        check(await pg.eval_on_selector_all('table.ctl tr', 'e=>e.length') > 6, 'CTL/EXP: CONTROL FUNCTION table')
+        for sub, minimum in [('MANUAL FUNCTION', 2), ('ASSIGN', 8), ('PATCH MIDI', 20), ('CONTROL LED COLOR', 10)]:
+            await pg.click(f'.subnav button:text-is("{sub}")'); await pg.wait_for_timeout(150)
+            n = await pg.eval_on_selector_all('#panel .prm, table.ctl tr', 'e=>e.length')
+            check(n >= minimum, f'CTL/EXP: {sub} ({n})')
+        await pg.click('.subnav button:text-is("CONTROL FUNCTION")')
+        sel = pg.locator('table.ctl select').first
+        await sel.select_option(index=3); await pg.wait_for_timeout(150)
+        off = await pg.evaluate("(()=>{const g=window.__gt;const p=g.DEFS.PatchCommon.params.find(p=>p.name.startsWith('Num1 Function'));return p.off})()")
+        check(await mem(addr(0x10, 0, 0, 0) + off) == 3, 'CTL/EXP edit sent to the unit')
+
+        # chain drag & drop + click-again toggle
+        await pg.click('#tabs button[data-tab=fx]')
+        await pg.click('.tile:has(.t:text-is("NS1"))')
+        src = pg.locator('.tile:has(.t:text-is("NS1"))'); dst = pg.locator('#chain .tile').first
+        await mdrag(pg, src, dst, 5, 50)
+        first = await pg.eval_on_selector_all('#chain .tile .t', 'e=>e[0].textContent')
+        check(first == 'NS1', f'drag a pedal to the start of the chain ({first})')
+        await pg.click('.tile:has(.t:text-is("NS1"))')
+        on1 = await pg.locator('.tile:has(.t:text-is("NS1"))').evaluate('e=>e.classList.contains("on")')
+        await pg.click('.tile:has(.t:text-is("NS1"))'); await pg.wait_for_timeout(150)
+        on2 = await pg.locator('.tile:has(.t:text-is("NS1"))').evaluate('e=>e.classList.contains("on")')
+        check(on1 != on2, 'click a selected pedal again toggles it')
+
+        # PRESET and PEDALBOARD banks
+        await pg.click('.ptabs button[data-bank=preset]'); await pg.wait_for_timeout(150)
+        check(await pg.eval_on_selector_all('#plist div', 'e=>e.length') == 250, 'PRESET list (250)')
+        await pg.click('.ptabs button[data-bank=pedal]')
+        await pg.wait_for_function("document.querySelector('#status').textContent.startsWith('Patch read (PEDALBOARD')", timeout=60000)
+        check(await pg.text_content('#pnum') == 'PDLBRD' and await pg.input_value('#pname') == 'PEDALBOARD', 'PEDALBOARD mode loads the pedalboard area')
+        ctlm = await pg.evaluate("(()=>{const g=window.__gt;const s=g.SYS.find(x=>x.def==='SystemControl');return s.addr+g.DEFS.SystemControl.params.find(p=>p.name==='CONTROL MODE').off})()")
+        check(await mem(ctlm) == 2, 'CONTROL MODE set to PEDALBOARD')
+        await pg.click('.tile:has(.t:text-is("CMP"))'); await pg.select_option('#panel select', '5'); await pg.wait_for_timeout(200)
+        check(await mem(addr(0x28, 0, 0x12, 1)) == 5, 'PEDALBOARD edits go to 28 00 12 01')
+        await pg.click('.ptabs button[data-bank=user]')
+        await pg.wait_for_function("document.querySelector('#status').textContent.startsWith('Patch read (U')", timeout=60000)
+        check(await mem(ctlm) == 0, 'back to USER sets CONTROL MODE to MEMORY')
+
+        # WRITE › CLEAR
+        await pg.click('#btnWrite'); await pg.check('#dlg input[value=clear]'); await pg.select_option('#dlg select', '9'); await pg.click('#dlgOk')
+        await pg.wait_for_function("/Written|name check/.test(document.querySelector('#status').textContent)", timeout=60000)
+        ub9 = addr(0x20, 0, 0, 0) + 9 * 16384
+        nm9 = ''.join([chr(await mem(ub9 + i)) for i in range(10)])
+        check(nm9 == 'INIT PATCH' and await mem(ub9 + 0x900) == 0, 'CLEAR writes INIT PATCH with effects off')
+
+        # LIBRARIAN
+        await pg.click('#fnLib')
+        await pg.click('.libbar button:text("Import")'); await pg.click('#dlg .menu-list button:text("From GT-1000")')
+        await pg.fill('#dlg input[type=text]', 'BACKUP'); await pg.click('#dlgOk')
+        await pg.wait_for_function("['Completed.','Concluído.'].includes(document.querySelector('#status').textContent)", timeout=240000)
+        cnt = await pg.evaluate('window.__gt.LIB.sets[0].patches.length')
+        check(cnt == 251, f'import all user patches + PEDALBOARD into a liveset ({cnt})')
+        check((await pg.evaluate('window.__gt.LIB.sets[0].patches[7].name')) == 'TESTE LINUX', 'imported patch names')
+        await pg.click('.libbar button:text-is("CREATE LIVESET")'); await pg.fill('#dlg input[type=text]', 'MY SET'); await pg.click('#dlgOk')
+        await pg.click('.lset:has-text("BACKUP")')
+        await pg.click('.lp:nth-of-type(1)'); await pg.click('.lp:nth-of-type(3)', modifiers=['Control'])
+        await mdrag(pg, pg.locator('.lp:nth-of-type(1)'), pg.locator('.lset:has-text("MY SET")'))
+        check(await pg.evaluate('window.__gt.LIB.sets[1].patches.map(p=>p.name).join("|")') == 'CLEAN SHIMMER|LEAD SOLO', 'drag 2 selected patches into another liveset')
+        await pg.click('.lset:has-text("MY SET")'); await pg.click('.lp:nth-of-type(2)'); await pg.keyboard.press('Delete'); await pg.click('#dlgOk'); await pg.wait_for_timeout(200)
+        check(await pg.evaluate('window.__gt.LIB.sets[1].patches.length') == 1, 'Delete key removes a patch')
+        await pg.evaluate("document.querySelector('#status').textContent=''")
+        await mdrag(pg, pg.locator('.lp').nth(0), pg.locator('.dp').nth(4)); await pg.click('#dlgOk')
+        await pg.wait_for_function("document.querySelector('#status').textContent==='Completed.'", timeout=60000)
+        ub4 = addr(0x20, 0, 0, 0) + 4 * 16384
+        check(''.join([chr(await mem(ub4 + i)) for i in range(13)]) == 'CLEAN SHIMMER', 'drop a liveset patch on the GT-1000 list writes it')
+        await pg.wait_for_timeout(500)
+        await pg.click('.libbar button:text("Export")')
+        await pg.wait_for_selector('#dlg[open] .menu-list button')
+        async with pg.expect_download() as d:
+            await pg.click('#dlg .menu-list button:text("To file")')
+        lf = tmp / 'set.gt1000set.json'; await (await d.value).save_as(lf)
+        await pg.set_input_files('#libView input[type=file]', str(lf)); await pg.wait_for_timeout(500)
+        check(await pg.evaluate('window.__gt.LIB.sets.length') == 3, 'liveset file export/import')
+        await pg.reload(); await pg.wait_for_timeout(800)
+        check(await pg.evaluate('window.__gt.LIB.sets.length') == 3, 'library persists after reload')
+        await pg.click('#btnConnect')
+        await pg.wait_for_function("document.querySelector('#status').textContent.startsWith('Patch read')", timeout=60000)
+
+        # MENU › ALL DATA BACKUP
+        await pg.click('#btnMenu')
+        async with pg.expect_download(timeout=240000) as d:
+            await pg.click('#dlg button:text-is("TO FILE")')
+        bf = tmp / 'all.gt1000backup.json'; await (await d.value).save_as(bf)
+        import json as _j
+        bk = _j.loads(bf.read_text())
+        check(len(bk['user']) == 250 and bk['pedalboard'] and len(bk['system']) >= 8, 'all-data backup file')
+        bk['user'] = bk['user'][:3]; bf.write_text(_j.dumps(bk))   # keep the restore test short
+        await pg.evaluate("window.__ms.names[0]='CHANGED NAME    '")
+        await pg.evaluate("(()=>{const a=window.__gt.A4(0x20,0,0,0);for(let i=0;i<16;i++)window.__ms.mem.set(a+i,'CHANGED NAME    '.charCodeAt(i))})()")
+        await pg.click('#btnMenu')
+        async with pg.expect_file_chooser() as fc:
+            await pg.click('#dlg button:text-is("FROM FILE")')
+        await (await fc.value).set_files(str(bf)); await pg.wait_for_timeout(300)
+        await pg.click('#dlgOk')
+        await pg.wait_for_function("document.querySelector('#status').textContent==='Completed.'", timeout=240000)
+        check(''.join([chr(await mem(addr(0x20, 0, 0, i))) for i in range(13)]) == 'CLEAN SHIMMER', 'all-data restore writes patches back')
+        await pg.click('#fnEditor')
         await pg.click('#tabs button[data-tab=sys]'); await pg.click('#panel .ptools button'); await pg.wait_for_timeout(800)
         check(await pg.eval_on_selector_all('#panel .prm', 'e=>e.length') > 5, 'system tab (read from unit)')
 

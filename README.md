@@ -8,18 +8,36 @@ A free, open-source editor for the **BOSS GT-1000 / GT-1000CORE**, built for Lin
 
 ![The editor in demo mode](docs/screenshot.png)
 
+![CTL/EXP](docs/ctl-exp.png)
+
 ## Features
 
-- English or Portuguese interface (picked automatically from the system language; EN/PT selector in the footer)
-- Pedalboard-style interface: effect chain drawn as pedals with a footswitch on each, an LCD showing patch number and name, and rotary knobs (drag, mouse wheel, arrow keys, or double-click to type a value)
-- Reorder the chain and switch blocks on and off
-- Live editing of every block: COMP, DS1/2, AIRD Preamp 1/2, NS, EQ1–4, FX1–4 (all 34 types), Chorus, Delay1–4, Master Delay, Reverb, Pedal FX, Foot Volume, Send/Return, Looper, Speaker Sim, Divider/Mixer, Master, Assigns 1–16, LEDs
-- List of the 250 user patches; clicking one selects it on the unit
-- Write to a user memory, with read-back verification
-- Save and open patches as `.gt1000.json` and `.syx`
+**Editor**
+- Pedalboard-style screen: effect chain drawn as pedals, LCD with patch number and name, rotary knobs (drag, mouse wheel, arrow keys, double-click to type a value)
+- Click a pedal to select it, click it again to switch it on/off; **drag pedals to reorder the chain**
+- Live editing of every block: COMP, DS1/2, AIRD Preamp 1/2, NS, EQ1–4, FX1–4 (all 34 types), Chorus, Delay1–4, Master Delay, Reverb, Pedal FX, Foot Volume, Send/Return, Looper, Speaker Sim, Divider/Mixer, Master
+- **USER / PRESET / PEDALBOARD** patch lists; PEDALBOARD mode switches CONTROL MODE and edits the pedalboard directly (GT-1000 only)
+- **WRITE / CLEAR** to any user memory (rename before writing)
+- **CTL/EXP**: CONTROL FUNCTION, MANUAL FUNCTION, ASSIGN 1–16, PATCH MIDI 1–4, CONTROL LED COLOR
 - **System** tab (global settings) and **Advanced** tab (access to any block)
-- **Demo mode** with a simulated GT-1000, so you can try it without the unit
-- MIDI monitor for troubleshooting
+
+**Librarian**
+- Up to 30 livesets × 300 patches, stored locally
+- **Import from GT-1000** (all 250 user patches + PEDALBOARD) and **Export to GT-1000**
+- Drag to copy, **Alt+drag to move**, drop *on* a patch to overwrite or *between* patches to insert; Shift/Ctrl+click multi-select; Delete key; rename; reorder livesets
+- Drag liveset patches onto the GT-1000 list to write them; drag GT-1000 patches into a liveset to back them up
+- Double-click a patch to open it in the editor
+- Livesets saved as `.gt1000set.json` files
+
+**Menu**
+- **ALL DATA BACKUP / RESTORE**: all user patches, PEDALBOARD and system settings in one file
+
+**Other**
+- English or Portuguese interface (automatic; EN/PT selector in the footer)
+- Patches as `.gt1000.json` or `.syx`
+- **Demo mode** with a simulated GT-1000; MIDI monitor
+
+**Not available** (not covered by the public documentation): IR Loader, BOSS TONE EXCHANGE, STOMPBOX menu, and Tone Studio's `.tsl` / `.alb` / `.stx` file formats.
 
 ## Installation
 

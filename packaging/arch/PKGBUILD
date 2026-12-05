@@ -2,7 +2,7 @@
 # Arch-style PKGBUILD: uses the system electron package instead of bundling one.
 # Local use (from the repository root):  cd packaging/arch && makepkg -si
 pkgname=gt1000-editor
-pkgver=0.1.0
+pkgver=0.2.0
 pkgrel=1
 pkgdesc="Free patch editor for the BOSS GT-1000 / GT-1000CORE (MIDI SysEx)"
 arch=('any')

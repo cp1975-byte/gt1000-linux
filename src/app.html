@@ -94,6 +94,48 @@ aside .hd{display:flex;justify-content:space-between;align-items:center;padding:
 .prm.flash{animation:fl .4s}
 @keyframes fl{from{background:#ff9a2e33}}
 .empty{color:var(--dim);padding:30px 0}
+[hidden]{display:none!important}
+#editorView,#libView{flex:1;display:flex;flex-direction:column;min-height:0}
+.fsel{gap:0}
+.fsel button{border-radius:0;font-size:11.5px;font-weight:800;letter-spacing:.1em;padding:7px 12px}
+.fsel button:first-child{border-radius:6px 0 0 6px}.fsel button:last-child{border-radius:0 6px 6px 0}
+.fsel button.act{background:linear-gradient(#3a3f4a,#2b2f38);color:var(--acc2);border-color:var(--acc)}
+.ptabs{display:flex;border-bottom:1px solid #000}
+.ptabs button{flex:1;border:none;border-radius:0;background:#15171c;font-size:10.5px;font-weight:800;letter-spacing:.08em;padding:9px 2px;color:var(--dim);border-bottom:2px solid transparent}
+.ptabs button.act{color:var(--fg);border-bottom-color:var(--acc);background:#1d2027}
+#plist div.pb{padding:14px 10px;font-weight:700}
+.tile.drop-l{box-shadow:-6px 0 0 -2px #ff3b3b,0 4px 10px #0009}
+.tile.drop-r{box-shadow:6px 0 0 -2px #ff3b3b,0 4px 10px #0009}
+.tile.dragging{opacity:.35}
+.subnav{display:flex;gap:6px;flex-wrap:wrap;padding:12px 18px 0}
+.subnav button{font-size:11px;font-weight:800;letter-spacing:.08em;padding:6px 12px}
+.subnav button.act{border-color:var(--acc);color:var(--acc2)}
+table.ctl{border-collapse:collapse;margin:8px 0 0;width:100%}
+table.ctl td,table.ctl th{padding:6px 10px;border-bottom:1px solid #000;text-align:left;font-size:12px}
+table.ctl th{color:var(--dim);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase}
+table.ctl select{min-width:170px}
+/* librarian */
+.libbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 14px;background:#17191e;border-bottom:1px solid #000}
+.libcols{flex:1;display:grid;grid-template-columns:240px 1fr 260px;min-height:0}
+.libcols>div{overflow:auto;border-right:1px solid #000;min-height:0}
+.libcols h4{margin:0;padding:8px 12px;font-size:10.5px;letter-spacing:.14em;color:var(--dim);text-transform:uppercase;position:sticky;top:0;background:#1a1c22;border-bottom:1px solid #000;z-index:1;display:flex;justify-content:space-between;align-items:center}
+.lset,.lp,.dp{display:flex;align-items:center;gap:8px;padding:6px 12px;border-bottom:1px solid #20232a;cursor:pointer;font-size:12.5px;position:relative}
+.lset:hover,.lp:hover,.dp:hover{background:#ffffff08}
+.lset.act{background:#2a2216;color:var(--acc2)}
+.lset .cnt{margin-left:auto;color:var(--dim);font-size:11px}
+.lset .ic,.lp .ic{background:none;border:none;padding:2px 4px;color:var(--dim);font-size:12px;opacity:0}
+.lset:hover .ic,.lp:hover .ic{opacity:1}
+.lp .no,.dp .no{font:11.5px ui-monospace,monospace;color:var(--dim);width:48px;flex:none}
+.lp .nm,.dp .nm{font:12.5px ui-monospace,monospace;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lp.sel{background:#33405a}
+.lp.ovr,.dp.ovr,.lset.ovr{background:#5a1f1f!important}
+.lp.ins-top::before,.lp.ins-bot::after{content:"";position:absolute;left:0;right:0;height:3px;background:#ff3b3b}
+.lp.ins-top::before{top:-2px}.lp.ins-bot::after{bottom:-2px}
+.lset.ins-top::before{content:"";position:absolute;left:0;right:0;top:-2px;height:3px;background:#ff3b3b}
+.lempty{padding:20px 14px;color:var(--dim);font-size:12.5px}
+.menu-list{display:flex;flex-direction:column;gap:8px;min-width:320px}
+.menu-list .mrow{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)}
+.wopt{display:flex;gap:14px;margin:6px 0 10px}
 /* rotary knob */
 .kw{--p:0;width:62px;height:62px;border-radius:50%;display:grid;place-items:center;position:relative;
   background:conic-gradient(from -135deg,var(--acc) 0 calc(var(--p)*270deg),#2c3038 calc(var(--p)*270deg) 270deg,transparent 270deg)}
@@ -135,11 +177,14 @@ dialog .row{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
     <button id="btnConnect" class="pri" data-pt="Ligar">Connect</button>
     <button id="btnDemo" title="Try it without the unit (simulator)" data-pt-title="Experimentar sem pedaleira (simulador)">Demo</button>
   </div>
+  <div class="grp fsel">
+    <button id="fnEditor" class="act">EDITOR</button><button id="fnLib">LIBRARIAN</button><button id="btnMenu">MENU</button>
+  </div>
   <div class="sep"></div>
   <div class="grp">
     <div class="lcd"><span id="pnum">---</span><input id="pname" type="text" maxlength="16" placeholder="PATCH NAME" data-pt-ph="NOME DO PATCH" spellcheck="false"></div>
     <button id="btnRead" disabled title="Read the current patch from the unit" data-pt-title="Ler o patch atual da pedaleira" data-pt="Ler">Read</button>
-    <button id="btnWrite" disabled title="Write to a user memory" data-pt-title="Gravar numa memória de utilizador" data-pt="Gravar…">Write…</button>
+    <button id="btnWrite" disabled title="Write or clear a patch" data-pt-title="Gravar ou limpar um patch">WRITE</button>
   </div>
   <div class="sep"></div>
   <div class="grp">
@@ -152,10 +197,12 @@ dialog .row{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
 
 <div id="main">
   <aside>
-    <div class="hd"><span data-pt="Biblioteca">Library</span><button id="btnNames" disabled data-pt="Ler lista">Read list</button></div>
+    <div class="ptabs"><button data-bank="user" class="act">USER</button><button data-bank="preset">PRESET</button><button data-bank="pedal" id="bankPedal">PEDALBOARD</button></div>
+    <div class="hd"><span id="bankHint" data-pt="Patches de utilizador">User patches</span><button id="btnNames" disabled data-pt="Ler lista">Read list</button></div>
     <div id="plist"><div class="note" style="cursor:default;padding:10px;white-space:normal" data-pt="Liga a pedaleira e carrega em “Ler lista”.">Connect the unit and click “Read list”.</div></div>
   </aside>
   <section id="center">
+   <div id="editorView">
     <div id="chainwrap">
       <div id="chain"><div class="empty" data-pt="Liga a pedaleira (ou usa o modo Demo) e lê o patch para ver a cadeia de efeitos.">Connect the unit (or use Demo mode) and read the patch to see the effect chain.</div></div>
       <div id="chaintools"></div>
@@ -164,16 +211,18 @@ dialog .row{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
       <button data-tab="fx" class="act" data-pt="Efeito">Effect</button>
       <button data-tab="master">Master</button>
       <button data-tab="common">Patch</button>
-      <button data-tab="assign">Assigns</button>
+      <button data-tab="assign">CTL/EXP</button>
       <button data-tab="adv" data-pt="Avançado">Advanced</button>
       <button data-tab="sys" data-pt="Sistema">System</button>
     </div>
     <div id="panel"></div>
+   </div>
+   <div id="libView" hidden></div>
   </section>
 </div>
 
 <footer>
-  <div class="bar"><span id="status">Ready.</span><div id="prog"><i></i></div><label><input type="checkbox" id="chkLog"> <span data-pt="Monitor MIDI">MIDI monitor</span></label><select id="langSel" title="Language / Idioma"><option value="en">EN</option><option value="pt">PT</option></select></div>
+  <div class="bar"><span id="status">Ready.</span><div id="prog"><i></i></div><button id="btnCancel" hidden data-pt="Cancelar">Cancel</button><label><input type="checkbox" id="chkLog"> <span data-pt="Monitor MIDI">MIDI monitor</span></label><select id="langSel" title="Language / Idioma"><option value="en">EN</option><option value="pt">PT</option></select></div>
   <div id="log"></div>
 </footer>
 
@@ -203,7 +252,9 @@ const MODEL=[0x00,0x00,0x00,0x4F];
 const checksum=b=>(128-(b.reduce((s,x)=>s+x,0)%128))%128;
 
 /* ================= map ================= */
-const AREA_BASE={Patch:A4(0x10,0,0,0),Patch2:A4(0x10,1,0,0),Patch3:A4(0x10,2,0,0)};
+const BASES={temp:{Patch:A4(0x10,0,0,0),Patch2:A4(0x10,1,0,0),Patch3:A4(0x10,2,0,0)},
+  pedal:{Patch:A4(0x28,0,0,0),Patch2:A4(0x28,1,0,0),Patch3:A4(0x28,2,0,0)}};
+let AREA_BASE=BASES.temp;   // where the editor reads/writes: temporary patch, or PEDALBOARD area
 const AREA_IDX={Patch:0,Patch2:250,Patch3:500};
 const userBase=(area,i)=>A4(0x20,0,0,0)+(AREA_IDX[area]+i)*16384;
 const DEFS=MAP.defs;
@@ -235,7 +286,13 @@ const DATA={};               // key -> Uint8Array
 let MODEL_KIND=null;         // 'GT-1000' | 'GT-1000L' | 'GT-1000CORE'
 let curPatch=null;           // 0..249 (user) or >=250 preset
 const NAMES=new Array(250).fill(null);
-let SEL='comp', TAB='fx', ASSIGN_N=1, ADV_KEY=null, SYS_KEY=null;
+let SEL='comp', TAB='fx', ASSIGN_N=1, ADV_KEY=null, SYS_KEY=null, CTL_SUB='func';
+let BANK='user';             // patch list shown: user | preset | pedal
+let PEDAL=false;             // editing the PEDALBOARD area (CONTROL MODE = PEDALBOARD)
+let VIEW='editor';           // editor | lib
+const PRESET_NAMES=(()=>{try{const a=JSON.parse(localStorage.getItem('gt1000-preset-names')||'[]');return Array.from({length:250},(_,i)=>a[i]??null)}catch(e){return new Array(250).fill(null)}})();
+let CANCEL=false;
+let PREV_PATCH=null;
 const subAddr=s=>AREA_BASE[s.area]+s.off;
 
 function dec(bytes,off,n){if(n===1)return bytes[off];let v=0;for(let i=0;i<n;i++)v=v*16+(bytes[off+i]&15);return v}
@@ -279,13 +336,13 @@ function rawSend(msg,gap=12){
 function dt1(addr,data,gap){const body=[...to4(addr),...data];rawSend([0xF0,0x41,devId,...MODEL,0x12,...body,checksum(body),0xF7],gap)}
 function dt1Chunked(addr,data,gap=25,chunk=128){for(let i=0;i<data.length;i+=chunk)dt1(addr+i,Array.from(data.slice(i,i+chunk)),gap)}
 let rqChain=Promise.resolve();
-function rq1(addr,size,tries=3){
+function rq1(addr,size,tries=3,t0=700){
   const job=()=>new Promise((res,rej)=>{
     let attempt=0;
     const go=()=>{
       attempt++;
       const r={addr,size,buf:new Uint8Array(size),got:0,res,rej,t:null};
-      r.t=setTimeout(()=>{const k=pend.indexOf(r);if(k>=0)pend.splice(k,1);if(attempt<tries)go();else rej(new Error(L('No reply to RQ1 ','Sem resposta a RQ1 ')+hex(to4(addr))))},attempt===1?700:1200);
+      r.t=setTimeout(()=>{const k=pend.indexOf(r);if(k>=0)pend.splice(k,1);if(attempt<tries)go();else rej(new Error(L('No reply to RQ1 ','Sem resposta a RQ1 ')+hex(to4(addr))))},attempt===1?t0:Math.max(1200,t0));
       pend.push(r);
       const body=[...to4(addr),...to4(size)];
       rawSend([0xF0,0x41,devId,...MODEL,0x11,...body,checksum(body),0xF7],8);
@@ -343,7 +400,7 @@ async function afterConnect(name){
   await readPatch();
 }
 function disconnect(){if(inPort)inPort.onmidimessage=null;inPort=outPort=null;sim=null;setConn(false,L('Disconnected','Desligado'))}
-function setConn(on,txt){$('#dot').classList.toggle('on',on);$('#devname').textContent=txt;for(const b of['#btnRead','#btnWrite','#btnNames'])$(b).disabled=!on;renderList()}
+function setConn(on,txt){$('#dot').classList.toggle('on',on);$('#devname').textContent=txt;for(const b of['#btnRead','#btnWrite','#btnNames'])$(b).disabled=!on;$('#bankPedal').hidden=MODEL_KIND==='GT-1000CORE';if(!on){PEDAL=false;AREA_BASE=BASES.temp}renderList();if(VIEW==='lib')renderLib()}
 const connected=()=>!!outPort&&$('#dot').classList.contains('on');
 
 /* ================= read / write ================= */
@@ -354,32 +411,32 @@ function readPatch(){return withBusy(async()=>{
   for(let i=0;i<SUBS.length;i++){const s=SUBS[i];
     if(MODEL_KIND==='GT-1000CORE'&&/^fx4/.test(s.name)){DATA[s.key]=DATA[s.key]||defaultBytes(s);continue}
     DATA[s.key]=await rq1(subAddr(s),s.size);progress((i+1)/SUBS.length)}
-  status(L('Patch read','Patch lido')+(curPatch!=null?' ('+patchLabel(curPatch)+')':'')+'.');
+  status(L('Patch read','Patch lido')+(PEDAL?' (PEDALBOARD)':curPatch!=null?' ('+patchLabel(curPatch)+')':'')+'.');
+  if(!PEDAL&&curPatch!=null&&curPatch>=250){PRESET_NAMES[curPatch-250]=nameOf();try{localStorage.setItem('gt1000-preset-names',JSON.stringify(PRESET_NAMES))}catch(e){}}
   enableFile();renderAll();
 })}
 function readNames(){return withBusy(async()=>{
   status(L('Reading user patch names…','A ler nomes dos patches de utilizador…'));
   for(let i=0;i<250;i++){const b=await rq1(userBase('Patch',i),16);NAMES[i]=String.fromCharCode(...b).trimEnd();progress((i+1)/250);if(i%10===9)renderList()}
-  renderList();status(L('List read.','Lista lida.'));
+  renderList();if(VIEW==='lib')renderLib();status(L('List read.','Lista lida.'));
 })}
 async function selectPatch(i){
   if(!connected()||busy)return;
+  if(PEDAL)await setPedalMode(false);
   const s=SYS.find(x=>x.def==='SystemCommon');
   dt1(s.addr,enc(i,4));curPatch=i;renderList();renderLcd();await sleep(250);await readPatch();
 }
 function sendAllTemp(){
   for(const s of SUBS){const b=DATA[s.key];if(!b)continue;if(MODEL_KIND==='GT-1000CORE'&&/^fx4/.test(s.name))continue;dt1Chunked(subAddr(s),b,20)}
 }
-function writeUser(i){return withBusy(async()=>{
-  status(L('Writing to ','A gravar em ')+patchLabel(i)+'…');let k=0;
-  for(const s of SUBS){const b=DATA[s.key];k++;if(!b)continue;if(MODEL_KIND==='GT-1000CORE'&&/^fx4/.test(s.name))continue;
-    dt1Chunked(userBase(s.area,i)+s.off,b,35);progress(k/SUBS.length);
-    if(k%8===0)await sleep(Math.max(0,lastSend-performance.now()))}
-  await sleep(Math.max(0,lastSend-performance.now())+200);
+function writeUser(i,buf){return withBusy(async()=>{
+  status(L('Writing to ','A gravar em ')+patchLabel(i)+'…');
+  await writeFull(ar=>userBase(ar,i),buf||packData(),f=>progress(f));
+  await sleep(200);
   // verify the name
   try{const b=await rq1(userBase('Patch',i),16);NAMES[i]=String.fromCharCode(...b).trimEnd()}catch(e){}
   renderList();
-  const want=nameOf();status(NAMES[i]===want?L('Written to '+patchLabel(i)+' and verified.','Gravado em '+patchLabel(i)+' e verificado.'):L('Write sent to '+patchLabel(i)+', but the name check does not match — please check on the unit.','Gravação enviada para '+patchLabel(i)+', mas a verificação do nome não coincide — confirma na pedaleira.'),NAMES[i]===want?'':'warn');
+  const want=buf?packedName(buf):nameOf();status(NAMES[i]===want?L('Written to '+patchLabel(i)+' and verified.','Gravado em '+patchLabel(i)+' e verificado.'):L('Write sent to '+patchLabel(i)+', but the name check does not match — please check on the unit.','Gravação enviada para '+patchLabel(i)+', mas a verificação do nome não coincide — confirma na pedaleira.'),NAMES[i]===want?'':'warn');
 })}
 
 /* ================= parameter edit ================= */
@@ -504,7 +561,7 @@ function paramRow(sub,p,defKey,sysAddr){
     const t=el('button',{class:'toggle'+(v?' on':''),title:'OFF/ON'});
     t.onclick=()=>{const nv=getP(sub.key,p)?0:1;setP(sub,p,nv,sysAddr);t.classList.toggle('on',!!nv);after(nv)};
     row.append(el('div',{class:'swc'},t));
-  }else if(isSelP(p)){
+  }else if(isSelP(p)||(defKey==='select'&&p.labels&&p.labels.length)){
     vt.remove();row.classList.add('sel');
     const sel=el('select');
     if(p.vals)p.vals.forEach((x,i)=>sel.append(el('option',{value:x},p.labels[i]??String(x))));
@@ -571,14 +628,11 @@ function renderPanel(){
   }else if(TAB==='common'){
     if(!haveData){P.append(needData());return}
     P.append(el('h2',{},L('Patch — common settings','Patch — definições comuns')));
-    const s=SUBN.common;P.append(paramGrid(s,DEFS[s.def].params.filter(p=>!/^Patch Name/.test(p.name))));
-    P.append(el('h3',{},'LEDs'));const l=SUBN.led;if(l&&DATA[l.key])P.append(paramGrid(l,DEFS[l.def].params));
+    const s=SUBN.common;P.append(paramGrid(s,DEFS[s.def].params.filter(p=>!/^Patch Name/.test(p.name)&&!CTL_RE.test(p.name))));
+    P.append(el('p',{class:'note',style:'margin:12px 18px'},L('Controller functions, assigns, PATCH MIDI and LED colours are in the CTL/EXP tab.','Funções dos controladores, assigns, PATCH MIDI e cores dos LEDs estão no separador CTL/EXP.')));
   }else if(TAB==='assign'){
     if(!haveData){P.append(needData());return}
-    P.append(el('h2',{},'Assigns'));
-    const sel=el('select');for(let i=1;i<=16;i++)sel.append(el('option',{value:i},'Assign '+i));sel.value=ASSIGN_N;sel.onchange=()=>{ASSIGN_N=+sel.value;renderPanel()};
-    P.append(el('div',{class:'ptools'},sel,el('span',{class:'note'},L('TARGET and some ranges are shown as internal values (the Roland document refers to separate tables).','TARGET e alguns intervalos aparecem como valor interno (o documento da Roland remete para tabelas à parte).'))));
-    const s=SUBN['assign'+ASSIGN_N];if(s&&DATA[s.key])P.append(paramGrid(s,DEFS[s.def].params));
+    ctlPanel(P);
   }else if(TAB==='adv'){
     if(!haveData){P.append(needData());return}
     P.append(el('h2',{},L('Advanced — all patch blocks','Avançado — todos os blocos do patch')));
@@ -613,14 +667,15 @@ function renderChain(){
   cv.forEach((val,idx)=>{
     const c=CHAIN[val];if(!c)return;const [lab,id,col]=c;
     if(val===44||(MODEL_KIND==='GT-1000CORE'&&val===20))return;
-    if(!col){const m=el('div',{class:'mk'+(id&&id===SEL?' sel':''),title:L('Position ','Posição ')+(idx+1)},lab);if(id)m.onclick=()=>{SEL=id;setTab('fx')};else m.style.cursor='default';box.append(m);return}
+    if(!col){const m=el('div',{class:'mk'+(id&&id===SEL?' sel':''),title:L('Position ','Posição ')+(idx+1)},lab);if(id)m.onclick=()=>{SEL=id;setTab('fx')};else m.style.cursor='default';chainDnD(m,idx);box.append(m);return}
     const oo=onOffParam(id);const on=oo?!!getP(oo.s.key,oo.p):true;
     const led=el('button',{class:'led',title:L('On/off (footswitch)','Ligar/desligar (interruptor)')});
     led.onclick=e=>{e.stopPropagation();if(oo){setP(oo.s,oo.p,on?0:1);renderChain();if(SEL===id)renderPanel()}};
     const sub=tileSub(id);
     const t=el('div',{class:'tile'+(on?' on':'')+(SEL===id?' sel':''),style:'--c:'+col,title:lab+(sub?' — '+sub:'')+L(' (position ',' (posição ')+(idx+1)+')'},
       el('div',{class:'lamp'}),icon(col),el('div',{class:'t'},lab),el('div',{class:'s'},sub),led);
-    t.onclick=()=>{SEL=id;setTab('fx')};
+    t.onclick=()=>{if(SEL===id&&TAB==='fx'&&oo){setP(oo.s,oo.p,on?0:1);renderChain();renderPanel();return}SEL=id;setTab('fx')};
+    chainDnD(t,idx);
     box.append(t);
   });
   box.append(el('div',{class:'io'},'OUTPUT'));
@@ -629,28 +684,14 @@ function renderChain(){
   if(idx>=0){
     const mv=d=>()=>moveChain(idx,d);
     tools.append(el('span',{},L('Move “','Mover “')+CHAIN[cv[idx]][0]+L('” in the chain:','” na cadeia:')),el('button',{onclick:mv(-1)},'◀'),el('button',{onclick:mv(1)},'▶'),
-      el('span',{},L('The unit rejects invalid orders (e.g. dividers/mixers out of place).','A pedaleira recusa ordens inválidas (p.ex. divisores/misturadores fora de sítio).')));
+      el('span',{},L('Or drag the pedals. Click a selected pedal again to switch it on/off. The unit rejects invalid orders.','Ou arrasta os pedais. Clica de novo num pedal selecionado para o ligar/desligar. A pedaleira recusa ordens inválidas.')));
   }
 }
 async function moveChain(idx,d){
   const cv=chainVals();const j=idx+d;if(j<0||j>=49||j===44||idx===44)return;
-  [cv[idx],cv[j]]=[cv[j],cv[idx]];
-  const s=SUBN.efct;const p0=findP(s.def,'CHAIN ELEMENT1');
-  const old=Array.from(DATA[s.key].slice(p0.off,p0.off+49));
-  DATA[s.key].set(cv,p0.off);renderChain();
-  if(!connected())return;
-  dt1(subAddr(s)+p0.off,cv);
-  await sleep(150);
-  try{const b=await rq1(subAddr(s)+p0.off,49);DATA[s.key].set(b,p0.off);
-    if(hex(b)===hex(old)){status(L('The unit did not accept this chain order.','A pedaleira não aceitou esta ordem da cadeia.'),'warn')}else status(L('Chain updated.','Cadeia atualizada.'))}catch(e){status(e.message,'warn')}
-  renderChain();
+  [cv[idx],cv[j]]=[cv[j],cv[idx]];await applyChain(cv);
 }
-function renderList(){
-  const box=$('#plist');if(!NAMES.some(n=>n!=null))return;
-  box.innerHTML='';
-  NAMES.forEach((n,i)=>{const d=el('div',{class:i===curPatch?'cur':'',title:L('Select on the unit','Selecionar na pedaleira')},el('span',{},patchLabel(i)),n??'…');d.onclick=()=>selectPatch(i);box.append(d)});
-}
-function renderLcd(){$('#pnum').textContent=curPatch!=null?patchLabel(curPatch):(DATA[SUBN.common.key]?'TEMP':'---')}
+function renderLcd(){$('#pnum').textContent=PEDAL?'PDLBRD':curPatch!=null?patchLabel(curPatch):(DATA[SUBN.common.key]?'TEMP':'---')}
 function renderAll(){$('#pname').value=nameOf();renderLcd();renderChain();renderPanel();renderList()}
 function setTab(t){TAB=t;document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('act',b.dataset.tab===t));renderChain();renderPanel()}
 function enableFile(){$('#btnSave').disabled=$('#btnSyx').disabled=!DATA[SUBN.common.key]}
@@ -698,12 +739,354 @@ async function openFile(f){
 
 /* ================= dialog ================= */
 function ask(title,body,okText='OK'){return new Promise(res=>{const d=$('#dlg');$('#dlgT').textContent=title;const B=$('#dlgB');B.innerHTML='';if(typeof body==='string')B.append(el('p',{},body));else B.append(body);
-  $('#dlgOk').textContent=okText;$('#dlgOk').onclick=()=>{d.close();res(true)};$('#dlgNo').onclick=()=>{d.close();res(false)};d.showModal()})}
+  $('#dlgOk').textContent=okText;let done=false;const tok={};d._tok=tok;const fin=v=>{if(done)return;done=true;d._tok=null;if(d.open)d.close();res(v)};$('#dlgOk').onclick=()=>fin(true);$('#dlgNo').onclick=()=>fin(false);d.onclose=()=>{if(d._tok===tok&&!d.open)fin(false)};d.showModal()})}
+
+/* ================= full patches (pack / read / write) ================= */
+const PACK=[];let TOTAL=0;for(const s of SUBS){PACK.push({s,o:TOTAL});TOTAL+=s.size}
+const SPAN={};for(const s of SUBS)SPAN[s.area]=Math.max(SPAN[s.area]||0,s.off+s.size);
+const COMMON_O=PACK.find(x=>x.s.name==='common').o;
+const isCoreFx4=s=>MODEL_KIND==='GT-1000CORE'&&/^fx4/.test(s.name);
+function packData(src=DATA){const out=new Uint8Array(TOTAL);for(const {s,o} of PACK)out.set(src[s.key]||defaultBytes(s),o);return out}
+function unpackInto(buf,dst=DATA){for(const {s,o} of PACK)dst[s.key]=buf.slice(o,o+s.size)}
+function packedName(buf){return String.fromCharCode(...buf.slice(COMMON_O,COMMON_O+16)).trimEnd()}
+function setPackedName(buf,str){buf.set(Array.from((str+' '.repeat(16)).slice(0,16),c=>{const x=c.charCodeAt(0);return x>=32&&x<=126?x:32}),COMMON_O)}
+let BULK=null; // can the unit answer one RQ1 for a whole patch area? learnt on first use
+async function readFull(baseOf,onFrac){
+  const out=new Uint8Array(TOTAL);
+  if(BULK!==false){
+    try{const got={};for(const ar of ['Patch','Patch2','Patch3'])got[ar]=await rq1(baseOf(ar),SPAN[ar],1,1500);
+      for(const {s,o} of PACK)out.set(got[s.area].slice(s.off,s.off+s.size),o);BULK=true;return out}
+    catch(e){if(BULK===true)throw e;BULK=false;log('e','bulk read not supported, reading block by block')}
+  }
+  let k=0;for(const {s,o} of PACK){k++;if(CANCEL)throw new Error(L('Cancelled.','Cancelado.'));
+    out.set(isCoreFx4(s)?defaultBytes(s):await rq1(baseOf(s.area)+s.off,s.size),o);if(onFrac)onFrac(k/PACK.length)}
+  return out;
+}
+async function writeFull(baseOf,buf,onFrac){
+  let k=0;for(const {s,o} of PACK){k++;if(isCoreFx4(s))continue;
+    const part=buf.slice(o,o+s.size);dt1Chunked(baseOf(s.area)+s.off,part,12+Math.ceil(Math.min(128,part.length)/16));if(onFrac)onFrac(k/PACK.length);
+    if(k%8===0)await sleep(Math.max(0,lastSend-performance.now()))}
+  await sleep(Math.max(0,lastSend-performance.now())+50);
+}
+function startLong(){CANCEL=false;$('#btnCancel').hidden=false}
+function endLong(){$('#btnCancel').hidden=true;CANCEL=false}
+
+/* ================= banks: USER / PRESET / PEDALBOARD ================= */
+const SYSCTL=()=>SYS.find(x=>x.def==='SystemControl');
+async function setPedalMode(on){
+  if(on&&MODEL_KIND==='GT-1000CORE'){status(L('The GT-1000CORE has no PEDALBOARD.','O GT-1000CORE não tem PEDALBOARD.'),'warn');return}
+  PEDAL=on;AREA_BASE=on?BASES.pedal:BASES.temp;
+  const sc=SYSCTL();const p=findP(sc.def,'CONTROL MODE');
+  if(connected())dt1(sc.addr+p.off,[on?2:0]);   // MEMORY=0, PEDALBOARD=2
+  await sleep(150);
+}
+async function setBank(b){
+  BANK=b;document.querySelectorAll('.ptabs button').forEach(x=>x.classList.toggle('act',x.dataset.bank===b));
+  $('#bankHint').textContent=b==='user'?L('User patches','Patches de utilizador'):b==='preset'?L('Preset patches','Patches de fábrica'):'PEDALBOARD';
+  $('#btnNames').hidden=b!=='user';
+  if(b==='pedal'){if(connected()&&!busy&&!PEDAL){PREV_PATCH=curPatch;await setPedalMode(true);curPatch=null;await readPatch()}}
+  else if(PEDAL&&connected()&&!busy){await setPedalMode(false);curPatch=PREV_PATCH;if(curPatch!=null)await selectPatch(curPatch);else await readPatch()}
+  renderList();renderLcd();
+}
+function renderList(){
+  const box=$('#plist');
+  if(BANK==='pedal'){box.innerHTML='';
+    const d=el('div',{class:'pb'+(PEDAL?' cur':'')},'PEDALBOARD');d.onclick=()=>setBank('pedal');box.append(d);
+    box.append(el('div',{class:'note',style:'cursor:default;padding:4px 10px 10px;white-space:normal;display:block'},L('Edits go straight to the unit’s PEDALBOARD (no WRITE needed). CONTROL MODE is set to PEDALBOARD while this is open.','As edições vão diretamente para o PEDALBOARD da pedaleira (não precisa de WRITE). O CONTROL MODE fica em PEDALBOARD enquanto isto está aberto.')));return}
+  if(BANK==='preset'){box.innerHTML='';
+    PRESET_NAMES.forEach((n,i)=>{const k=250+i;const d=el('div',{class:k===curPatch&&!PEDAL?'cur':'',title:L('Select on the unit','Selecionar na pedaleira')},el('span',{},patchLabel(k)),n??'');d.onclick=()=>selectPatch(k);box.append(d)});return}
+  if(!NAMES.some(n=>n!=null))return;
+  box.innerHTML='';
+  NAMES.forEach((n,i)=>{const d=el('div',{class:i===curPatch&&!PEDAL?'cur':'',title:L('Select on the unit','Selecionar na pedaleira')},el('span',{},patchLabel(i)),n??'…');d.onclick=()=>selectPatch(i);box.append(d)});
+}
+
+/* ================= WRITE / CLEAR ================= */
+function initPatchData(){
+  // "CLEAR": all effect blocks off, name INIT PATCH (chain, levels and routing kept valid)
+  const tmp={};for(const s of SUBS)tmp[s.key]=Uint8Array.from(DATA[s.key]||defaultBytes(s));
+  for(const s of SUBS){for(const p of DEFS[s.def].params){
+    if(isOnOffP(p)&&/^(FX )?SW$|^(SEND\/RETURN \d|LOOPER):ON\/OFF$/.test(p.name)&&p.off<s.size)tmp[s.key].set([0],p.off)}}
+  const buf=packData(tmp);setPackedName(buf,'INIT PATCH');return buf;
+}
 async function writeDialog(){
-  const sel=el('select');for(let i=0;i<250;i++)sel.append(el('option',{value:i},patchLabel(i)+'  '+(NAMES[i]??'')));
-  if(curPatch!=null&&curPatch<250)sel.value=curPatch;
-  const body=el('div',{},el('p',{},L('Write “'+nameOf()+'” to memory:','Gravar “'+nameOf()+'” na memória:')),sel,el('p',{class:'note warn'},L('The contents of that memory will be replaced.','O conteúdo dessa memória será substituído.')));
-  if(await ask(L('Write patch','Gravar patch'),body,L('Write','Gravar')))await writeUser(+sel.value);
+  const isPedal=PEDAL;
+  const act=el('div',{class:'wopt'});
+  const rW=el('input',{type:'radio',name:'wact',value:'write'}),rC=el('input',{type:'radio',name:'wact',value:'clear'});
+  if(isPedal){rC.checked=true;rW.disabled=true}else rW.checked=true;
+  act.append(el('label',{},rW,' WRITE'),el('label',{},rC,' CLEAR'));
+  const sel=el('select');
+  if(isPedal)sel.append(el('option',{value:'pedal'},'PEDALBOARD'));
+  else{for(let i=0;i<250;i++)sel.append(el('option',{value:i},patchLabel(i)+'  '+(NAMES[i]??'')));if(curPatch!=null&&curPatch<250)sel.value=curPatch}
+  const nm=el('input',{type:'text',maxlength:16,value:nameOf(),style:'width:220px;text-transform:uppercase;font-family:ui-monospace,monospace'});
+  const nameRow=el('p',{},L('Name: ','Nome: '),nm);
+  const upd=()=>{nameRow.hidden=rC.checked};rW.onchange=rC.onchange=upd;upd();
+  const body=el('div',{},act,el('p',{},L('Destination:','Destino:')),sel,nameRow,el('p',{class:'note warn'},L('The destination is overwritten and cannot be recovered.','O destino é substituído e não pode ser recuperado.')));
+  if(!await ask(L('WRITE / CLEAR','GRAVAR / LIMPAR'),body,'OK'))return;
+  if(rC.checked){const buf=initPatchData();
+    if(sel.value==='pedal'){await withBusy(async()=>{await writeFull(ar=>BASES.pedal[ar],buf,progress);});unpackInto(buf);renderAll();status(L('PEDALBOARD cleared.','PEDALBOARD limpo.'));return}
+    await writeUser(+sel.value,buf);return}
+  if(nm.value.trim()!==nameOf()){setName(nm.value.toUpperCase());$('#pname').value=nameOf()}
+  await writeUser(+sel.value);
+}
+
+/* ================= effect chain: apply order, drag & drop ================= */
+async function applyChain(cv){
+  if(cv[44]!==44){status(L('That position is fixed.','Essa posição é fixa.'),'warn');return}
+  const s=SUBN.efct;const p0=findP(s.def,'CHAIN ELEMENT1');
+  const old=Array.from(DATA[s.key].slice(p0.off,p0.off+49));
+  DATA[s.key].set(cv,p0.off);renderChain();
+  if(!connected())return;
+  dt1(subAddr(s)+p0.off,cv);
+  await sleep(150);
+  try{const b=await rq1(subAddr(s)+p0.off,49);DATA[s.key].set(b,p0.off);
+    if(hex(b)===hex(old)&&hex(cv)!==hex(old)){status(L('The unit did not accept this chain order.','A pedaleira não aceitou esta ordem da cadeia.'),'warn')}else status(L('Chain updated.','Cadeia atualizada.'))}catch(e){status(e.message,'warn')}
+  renderChain();
+}
+let CHAIN_DRAG=null;
+function chainDnD(node,idx){
+  node.draggable=true;
+  node.addEventListener('dragstart',e=>{CHAIN_DRAG=idx;node.classList.add('dragging');e.dataTransfer.effectAllowed='move';try{e.dataTransfer.setData('text/plain','chain:'+idx)}catch(_){}});
+  node.addEventListener('dragend',()=>{CHAIN_DRAG=null;node.classList.remove('dragging');document.querySelectorAll('#chain .drop-l,#chain .drop-r').forEach(x=>x.classList.remove('drop-l','drop-r'))});
+  node.addEventListener('dragover',e=>{if(CHAIN_DRAG==null)return;e.preventDefault();const r=node.getBoundingClientRect();const right=e.clientX>r.left+r.width/2;
+    node.classList.toggle('drop-r',right);node.classList.toggle('drop-l',!right)});
+  node.addEventListener('dragleave',()=>node.classList.remove('drop-l','drop-r'));
+  node.addEventListener('drop',e=>{if(CHAIN_DRAG==null)return;e.preventDefault();const r=node.getBoundingClientRect();const right=e.clientX>r.left+r.width/2;
+    node.classList.remove('drop-l','drop-r');const from=CHAIN_DRAG;CHAIN_DRAG=null;let to=idx+(right?1:0);
+    const cv=chainVals();const [v]=cv.splice(from,1);if(from<to)to--;cv.splice(to,0,v);
+    if(cv[44]!==44){const k=cv.indexOf(44);cv.splice(k,1);cv.splice(44,0,44)}
+    applyChain(cv)});
+}
+
+/* ================= CTL/EXP ================= */
+function ctlPanel(P){
+  const s=SUBN.common;const cp=DEFS[s.def].params;
+  const subs=[['func','CONTROL FUNCTION'],['manual','MANUAL FUNCTION'],['assign','ASSIGN'],['midi','PATCH MIDI'],['led','CONTROL LED COLOR']]
+    .filter(([k])=>!(PEDAL&&(k==='manual'||k==='midi')));
+  if(!subs.some(x=>x[0]===CTL_SUB))CTL_SUB='func';
+  const nav=el('div',{class:'subnav'});
+  for(const [k,t] of subs){const b=el('button',{class:CTL_SUB===k?'act':''},t);b.onclick=()=>{CTL_SUB=k;renderPanel()};nav.append(b)}
+  P.append(el('div',{class:'bhead',style:'--c:#ff9a2e'},el('h2',{},'CTL / EXP')),nav);
+  const table=(rows)=>{const t=el('table',{class:'ctl'},el('tr',{},el('th',{},L('Controller','Controlador')),el('th',{},'FUNCTION'),el('th',{},'MODE')));
+    for(const [lab,f,m] of rows){if(!f||!visible(f))continue;
+      const cell=p=>{if(!p||!visible(p))return el('td',{});const r=paramRow(s,p,'select');const c=r.querySelector('select,button.toggle');return el('td',{},c||r)};
+      t.append(el('tr',{},el('td',{},lab),cell(f),cell(m)))}
+    return el('div',{class:'sect'},el('div',{style:'padding:6px 14px 12px'},t))};
+  const pairs=re=>{const out=[];for(const p of cp){const m=p.name.match(re);if(m&&/Function/.test(p.name)){const base=p.name.replace(/ Function.*/,'');const mode=cp.find(q=>q.name.startsWith(base+' Mode'));out.push([cleanName(base).replace(/^Num/,'NUM ').replace(/^Ctl/,'CTL ').replace(/^Exp(\d)Sw/,'EXP $1 SW').replace(/^Exp/,'EXP ').replace(/^CNum/,'CUR NUM').replace(/^BankDown/,'BANK DOWN').replace(/^BankUp/,'BANK UP').replace(/^Manual Num/,'NUM '),p,mode])}}return out};
+  if(CTL_SUB==='func'){
+    P.append(el('p',{class:'note',style:'margin:10px 18px 0'},L('These per-patch functions apply to controllers whose PREFERENCE is set to PATCH (System tab › control).','Estas funções por patch aplicam-se aos controladores com PREFERENCE em PATCH (separador Sistema › control).')));
+    P.append(table(pairs(/^(Num\d|BankDown|BankUp|Ctl\d|CNum|Exp\dSw|Exp\d) Function/)));
+  }else if(CTL_SUB==='manual'){
+    P.append(table(pairs(/^Manual Num\d Function/)));
+  }else if(CTL_SUB==='assign'){
+    const sel=el('select');for(let i=1;i<=16;i++)sel.append(el('option',{value:i},'ASSIGN '+i));sel.value=ASSIGN_N;sel.onchange=()=>{ASSIGN_N=+sel.value;renderPanel()};
+    P.append(el('div',{class:'ptools',style:'margin:12px 18px 0'},sel,el('span',{class:'note'},L('TARGET is shown as its internal number (see the TARGET list in the GT-1000 Parameter Guide).','O TARGET aparece como número interno (ver a TARGET list no Parameter Guide do GT-1000).'))));
+    const a=SUBN['assign'+ASSIGN_N];if(a&&DATA[a.key])P.append(paramGrid(a,DEFS[a.def].params));
+  }else if(CTL_SUB==='midi'){
+    for(let n=1;n<=4;n++)P.append(paramGrid(s,cp.filter(p=>p.name.startsWith('PATCH MIDI '+n+':')),undefined,{title:'PATCH MIDI '+n,bar:false}));
+  }else if(CTL_SUB==='led'){
+    const l=SUBN.led;if(l&&DATA[l.key])P.append(paramGrid(l,DEFS[l.def].params,undefined,{title:'CONTROL LED COLOR',bar:false}));
+  }
+}
+const CTL_RE=/^(Manual Num\d|Num\d|BankDown|BankUp|Ctl\d|CNum|Exp\dSw|Exp\d) (Function|Mode)|^PATCH MIDI/;
+
+/* ================= LIBRARIAN ================= */
+const LIB_MAX_SETS=30,LIB_MAX_PATCHES=300;
+const LIB={sets:[]};let LSEL={set:0,sel:new Set(),anchor:null};let LDRAG=null;
+const DB={db:null,
+  open(){if(this.db)return Promise.resolve(this.db);return new Promise((res,rej)=>{const r=indexedDB.open('gt1000-editor',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>{this.db=r.result;res(r.result)};r.onerror=()=>rej(r.error)})},
+  async get(k){const db=await this.open();return new Promise((res,rej)=>{const q=db.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})},
+  async set(k,v){const db=await this.open();return new Promise((res,rej)=>{const t=db.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>res();t.onerror=()=>rej(t.error)})}};
+async function loadLib(){try{const v=await DB.get('livesets');if(v&&Array.isArray(v.sets)){LIB.sets=v.sets.filter(x=>x&&Array.isArray(x.patches)).map(x=>({name:x.name,patches:x.patches.filter(p=>p&&p.data&&p.data.length===TOTAL)}))}}catch(e){console.warn('library storage unavailable',e)}}
+let saveT=null;function saveLib(){clearTimeout(saveT);saveT=setTimeout(()=>{DB.set('livesets',{sets:LIB.sets}).catch(e=>status(L('Could not save the library: ','Não foi possível guardar a biblioteca: ')+e.message,'warn'))},250)}
+const curSet=()=>LIB.sets[LSEL.set];
+const mkPatch=data=>({name:packedName(data),data});
+function promptText(title,label,value){return new Promise(async res=>{const inp=el('input',{type:'text',value:value||'',maxlength:32,style:'width:260px'});
+  const ok=await ask(title,el('div',{},el('p',{class:'note'},label),inp));res(ok?inp.value.trim():null)})}
+async function createSet(name){
+  if(LIB.sets.length>=LIB_MAX_SETS){status(L('Up to 30 livesets. Export some to files first.','Máximo de 30 livesets. Exporta alguns para ficheiro primeiro.'),'warn');return null}
+  if(name==null)name=await promptText('CREATE LIVESET',L('Liveset name:','Nome do liveset:'),'LIVESET '+(LIB.sets.length+1));
+  if(!name)return null;LIB.sets.push({name,patches:[]});LSEL={set:LIB.sets.length-1,sel:new Set(),anchor:null};saveLib();renderLib();return curSet();
+}
+function placePatches(set,items,mode,at){
+  const arr=set.patches;let dropped=0;
+  if(mode==='insert'){arr.splice(at,0,...items);if(arr.length>LIB_MAX_PATCHES){dropped=arr.length-LIB_MAX_PATCHES;arr.splice(at+items.length-dropped,dropped)}}
+  else{items.forEach((it,k)=>{const j=at+k;if(j<arr.length)arr[j]=it;else if(arr.length<LIB_MAX_PATCHES)arr.push(it);else dropped++})}
+  if(dropped)status(L(dropped+' patch(es) not added: a liveset holds up to 300.',dropped+' patch(es) não adicionados: um liveset tem no máximo 300.'),'warn');
+}
+async function libDrop(e,targetSetIdx,mode,at){
+  e.preventDefault();const D=LDRAG;LDRAG=null;if(!D)return;clearDropMarks();
+  const tset=LIB.sets[targetSetIdx];if(!tset)return;
+  let items;
+  if(D.kind==='lib'){const src=LIB.sets[D.set];items=D.idxs.map(i=>({name:src.patches[i].name,data:Uint8Array.from(src.patches[i].data)}));
+    if(e.altKey){ // move
+      const rm=[...D.idxs].sort((a,b)=>b-a);for(const i of rm){src.patches.splice(i,1);if(D.set===targetSetIdx&&i<at)at--}}
+  }else if(D.kind==='dev'){
+    if(!connected()){status(L('Connect the unit first.','Liga a pedaleira primeiro.'),'warn');return}
+    items=[];await withBusy(async()=>{startLong();try{for(let k=0;k<D.idxs.length;k++){const i=D.idxs[k];status(L('Reading ','A ler ')+patchLabel(i)+'…');
+      items.push(mkPatch(await readFull(ar=>userBase(ar,i),f=>progress((k+f)/D.idxs.length))))}}finally{endLong()}});
+    if(items.length!==D.idxs.length)return;
+  }else return;
+  placePatches(tset,items,mode,at);LSEL={set:targetSetIdx,sel:new Set(items.map((_,k)=>Math.min(at+k,tset.patches.length-1))),anchor:at};
+  saveLib();renderLib();status(L(items.length+' patch(es) copied.',items.length+' patch(es) copiados.'));
+}
+async function restoreToDevice(idxs,setIdx,start){
+  const set=LIB.sets[setIdx];const list=idxs.map(i=>set.patches[i]).slice(0,250-start);
+  if(!connected()){status(L('Connect the unit first.','Liga a pedaleira primeiro.'),'warn');return}
+  const last=start+list.length-1;
+  if(!await ask(L('Write to GT-1000','Gravar no GT-1000'),L('Overwrite '+patchLabel(start)+(last>start?'–'+patchLabel(last):'')+' with '+list.length+' patch(es)? This cannot be undone.','Substituir '+patchLabel(start)+(last>start?'–'+patchLabel(last):'')+' por '+list.length+' patch(es)? Não pode ser desfeito.'),'OK'))return;
+  await withBusy(async()=>{startLong();try{for(let k=0;k<list.length;k++){if(CANCEL)break;const i=start+k;status(L('Writing ','A gravar ')+patchLabel(i)+'…');
+    await writeFull(ar=>userBase(ar,i),list[k].data,f=>progress((k+f)/list.length));NAMES[i]=list[k].name}}finally{endLong()}});
+  renderList();renderLib();status(CANCEL?L('Cancelled.','Cancelado.'):L('Completed.','Concluído.'));
+}
+async function importFromDevice(){
+  if(!connected()){status(L('Connect the unit first.','Liga a pedaleira primeiro.'),'warn');return}
+  const d=new Date();const name=await promptText('IMPORT ← GT-1000',L('Name of the new liveset:','Nome do novo liveset:'),'GT-1000 '+d.toISOString().slice(0,10));if(!name)return;
+  const set=await createSet(name);if(!set)return;
+  await withBusy(async()=>{startLong();try{
+    for(let i=0;i<250;i++){if(CANCEL)break;status(L('Importing ','A importar ')+patchLabel(i)+'… ('+(i+1)+'/250)');
+      const buf=await readFull(ar=>userBase(ar,i),f=>progress((i+f)/250));set.patches.push(mkPatch(buf));NAMES[i]=packedName(buf);if(i%10===9){renderLib();saveLib()}}
+    if(!CANCEL&&MODEL_KIND!=='GT-1000CORE'){status('PEDALBOARD…');const pb=await readFull(ar=>BASES.pedal[ar]);const p=mkPatch(pb);p.name=('PB:'+p.name).slice(0,16);set.patches.push(p)}
+  }finally{endLong()}});
+  saveLib();renderLib();renderList();status(CANCEL?L('Import cancelled.','Importação cancelada.'):L('Completed.','Concluído.'));
+}
+async function exportToDevice(){
+  const set=curSet();if(!set||!set.patches.length){status(L('Select a liveset with patches.','Seleciona um liveset com patches.'),'warn');return}
+  const n=Math.min(250,set.patches.filter(p=>!p.name.startsWith('PB:')).length);
+  if(!connected()){status(L('Connect the unit first.','Liga a pedaleira primeiro.'),'warn');return}
+  if(!await ask('EXPORT → GT-1000',L('Write “'+set.name+'” to the unit’s user patches '+patchLabel(0)+'–'+patchLabel(n-1)+'? Those patches are overwritten. Patches after 250 are not written.','Gravar “'+set.name+'” nos patches de utilizador '+patchLabel(0)+'–'+patchLabel(n-1)+'? Esses patches são substituídos. Patches depois do 250 não são gravados.'),'OK'))return;
+  await withBusy(async()=>{startLong();try{let i=0;for(const p of set.patches){if(i>=250||CANCEL)break;if(p.name.startsWith('PB:'))continue;
+      status(L('Exporting ','A exportar ')+patchLabel(i)+'…');await writeFull(ar=>userBase(ar,i),p.data,f=>progress((i+f)/n));NAMES[i]=p.name;i++}}finally{endLong()}});
+  renderList();renderLib();status(CANCEL?L('Cancelled.','Cancelado.'):L('Completed.','Concluído.'));
+}
+const b64=u=>{let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode(...u.subarray(i,i+8192));return btoa(s)};
+const unb64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
+function exportSetFile(){const set=curSet();if(!set)return;
+  const o={format:'gt1000-liveset',version:1,layout:TOTAL,name:set.name,saved:new Date().toISOString(),patches:set.patches.map(p=>({name:p.name,data:b64(p.data)}))};
+  download(safe(set.name)+'.gt1000set.json',new Blob([JSON.stringify(o)],{type:'application/json'}))}
+async function importSetFile(f){
+  let o;try{o=JSON.parse(await f.text())}catch(e){status(L('File not recognised.','Ficheiro não reconhecido.'),'warn');return}
+  if(o.format!=='gt1000-liveset'){status(/\.tsl$/i.test(f.name)?L('Tone Studio .tsl files are not supported yet.','Os ficheiros .tsl do Tone Studio ainda não são suportados.'):L('This is not a liveset file from this editor.','Isto não é um ficheiro de liveset deste editor.'),'warn');return}
+  const set=await createSet(o.name||f.name);if(!set)return;
+  for(const p of o.patches.slice(0,LIB_MAX_PATCHES)){const d=unb64(p.data);if(d.length!==TOTAL)continue;set.patches.push({name:p.name||packedName(d),data:d})}
+  saveLib();renderLib();status(L('Liveset imported: ','Liveset importado: ')+set.name);
+}
+function clearDropMarks(){document.querySelectorAll('#libView .ovr,#libView .ins-top,#libView .ins-bot').forEach(x=>x.classList.remove('ovr','ins-top','ins-bot'))}
+function zoneOf(e,node){const r=node.getBoundingClientRect();const y=(e.clientY-r.top)/r.height;return y<.3?'top':y>.7?'bot':'mid'}
+function menuBtn(label,items){const b=el('button',{},label+' ▾');b.onclick=async()=>{const box=el('div',{class:'menu-list'});let pick=null;
+  for(const [t,fn] of items){const x=el('button',{},t);x.onclick=()=>{pick=fn;$('#dlgNo').click()};box.append(x)}
+  const p=ask(label,box,L('Close','Fechar'));await p;if(pick)pick()};return b}
+function renderLib(){
+  const V=$('#libView');if(V.hidden)return;V.innerHTML='';
+  if(LSEL.set>=LIB.sets.length)LSEL={set:Math.max(0,LIB.sets.length-1),sel:new Set(),anchor:null};
+  const fileIn=el('input',{type:'file',accept:'.json,.gt1000set.json,.tsl',hidden:''});fileIn.onchange=e=>{const f=e.target.files[0];if(f)importSetFile(f);e.target.value=''};
+  const addCur=el('button',{},L('+ Current patch','+ Patch atual'));addCur.onclick=async()=>{if(!DATA[SUBN.common.key]){status(L('No patch loaded.','Nenhum patch carregado.'),'warn');return}
+    let set=curSet();if(!set)set=await createSet();if(!set)return;placePatches(set,[mkPatch(packData())],'insert',set.patches.length);saveLib();renderLib()};
+  const bCreate=el('button',{class:'pri'},'CREATE LIVESET');bCreate.onclick=()=>createSet();
+  V.append(el('div',{class:'libbar'},bCreate,
+    menuBtn('Import',[[L('From GT-1000 (all user patches)','Da GT-1000 (todos os patches de utilizador)'),importFromDevice],[L('From file (.gt1000set.json)','De ficheiro (.gt1000set.json)'),()=>fileIn.click()]]),
+    menuBtn('Export',[[L('To GT-1000 (selected liveset)','Para a GT-1000 (liveset selecionado)'),exportToDevice],[L('To file (selected liveset)','Para ficheiro (liveset selecionado)'),exportSetFile]]),
+    addCur,fileIn,
+    el('span',{class:'note'},L('Drag to copy · Alt+drag to move · Shift/Ctrl+click to select several · Delete to remove · double-click to open in the editor','Arrastar para copiar · Alt+arrastar para mover · Shift/Ctrl+clique para várias · Delete para apagar · duplo clique para abrir no editor'))));
+  const cols=el('div',{class:'libcols'});V.append(cols);
+  // --- livesets column
+  const cSets=el('div',{},el('h4',{},'LIVESETS',el('span',{},LIB.sets.length+'/'+LIB_MAX_SETS)));
+  LIB.sets.forEach((set,si)=>{
+    const ren=el('button',{class:'ic',title:L('Rename','Mudar o nome')},'✎'),del=el('button',{class:'ic',title:L('Delete','Apagar')},'🗑');
+    const row=el('div',{class:'lset'+(si===LSEL.set?' act':''),draggable:'true'},el('span',{},set.name),el('span',{class:'cnt'},String(set.patches.length)),ren,del);
+    row.onclick=()=>{LSEL={set:si,sel:new Set(),anchor:null};renderLib()};
+    ren.onclick=async e=>{e.stopPropagation();const n=await promptText(L('Rename liveset','Mudar o nome do liveset'),L('Name:','Nome:'),set.name);if(n){set.name=n;saveLib();renderLib()}};
+    del.onclick=async e=>{e.stopPropagation();if(await ask(L('Delete liveset','Apagar liveset'),L('Delete “'+set.name+'”? This cannot be undone.','Apagar “'+set.name+'”? Não pode ser desfeito.'))){LIB.sets.splice(si,1);saveLib();renderLib()}};
+    row.addEventListener('dragstart',e=>{LDRAG={kind:'set',idx:si};try{e.dataTransfer.setData('text/plain','set')}catch(_){}});
+    row.addEventListener('dragover',e=>{if(!LDRAG)return;e.preventDefault();clearDropMarks();row.classList.add(LDRAG.kind==='set'?'ins-top':'ovr')});
+    row.addEventListener('dragleave',()=>row.classList.remove('ovr','ins-top'));
+    row.addEventListener('drop',e=>{if(!LDRAG)return;if(LDRAG.kind==='set'){e.preventDefault();clearDropMarks();const from=LDRAG.idx;LDRAG=null;let to=si;const [x]=LIB.sets.splice(from,1);if(from<to)to--;LIB.sets.splice(to,0,x);LSEL.set=to;saveLib();renderLib();return}
+      libDrop(e,si,'insert',LIB.sets[si].patches.length)});
+    cSets.append(row)});
+  if(!LIB.sets.length)cSets.append(el('div',{class:'lempty'},L('No livesets yet. Click CREATE LIVESET or Import › From GT-1000.','Ainda não há livesets. Carrega em CREATE LIVESET ou Import › Da GT-1000.')));
+  // --- patches of selected liveset
+  const set=curSet();
+  const cP=el('div',{tabindex:'0'},el('h4',{},set?set.name:'—',el('span',{},set?set.patches.length+'/'+LIB_MAX_PATCHES:'')));
+  if(set){
+    set.patches.forEach((p,i)=>{
+      const ren=el('button',{class:'ic',title:L('Rename','Mudar o nome')},'✎'),del=el('button',{class:'ic',title:L('Delete','Apagar')},'🗑');
+      const row=el('div',{class:'lp'+(LSEL.sel.has(i)?' sel':''),draggable:'true'},el('span',{class:'no'},String(i+1).padStart(3,'0')),el('span',{class:'nm'},p.name),ren,del);
+      row.onclick=e=>{if(e.shiftKey&&LSEL.anchor!=null){const a=Math.min(LSEL.anchor,i),b=Math.max(LSEL.anchor,i);LSEL.sel=new Set(Array.from({length:b-a+1},(_,k)=>a+k))}
+        else if(e.ctrlKey||e.metaKey){LSEL.sel.has(i)?LSEL.sel.delete(i):LSEL.sel.add(i);LSEL.anchor=i}else{LSEL.sel=new Set([i]);LSEL.anchor=i}renderLib()};
+      row.ondblclick=()=>openInEditor(p);
+      ren.onclick=async e=>{e.stopPropagation();const n=await promptText(L('Rename patch','Mudar o nome do patch'),L('Name (16 characters):','Nome (16 caracteres):'),p.name);if(n!=null){setPackedName(p.data,n.toUpperCase());p.name=packedName(p.data);saveLib();renderLib()}};
+      del.onclick=e=>{e.stopPropagation();LSEL.sel=new Set([i]);deleteSelected()};
+      row.addEventListener('dragstart',e=>{if(!LSEL.sel.has(i)){LSEL.sel=new Set([i]);LSEL.anchor=i;row.classList.add('sel')}LDRAG={kind:'lib',set:LSEL.set,idxs:[...LSEL.sel].sort((a,b)=>a-b)};try{e.dataTransfer.setData('text/plain','patches')}catch(_){}});
+      row.addEventListener('dragover',e=>{if(!LDRAG||LDRAG.kind==='set')return;e.preventDefault();clearDropMarks();const z=zoneOf(e,row);row.classList.add(z==='top'?'ins-top':z==='bot'?'ins-bot':'ovr')});
+      row.addEventListener('dragleave',()=>row.classList.remove('ovr','ins-top','ins-bot'));
+      row.addEventListener('drop',e=>{if(!LDRAG||LDRAG.kind==='set')return;const z=zoneOf(e,row);libDrop(e,LSEL.set,z==='mid'?'overwrite':'insert',z==='bot'?i+1:i)});
+      cP.append(row)});
+    if(!set.patches.length)cP.append(el('div',{class:'lempty'},L('Empty liveset. Drag patches here from another liveset or from the GT-1000 list.','Liveset vazio. Arrasta patches para aqui de outro liveset ou da lista da GT-1000.')));
+    cP.addEventListener('dragover',e=>{if(LDRAG&&LDRAG.kind!=='set')e.preventDefault()});
+    cP.addEventListener('drop',e=>{if(e.defaultPrevented||!LDRAG||LDRAG.kind==='set')return;libDrop(e,LSEL.set,'insert',set.patches.length)});
+    cP.addEventListener('keydown',e=>{if((e.key==='Delete'||e.key==='Backspace')&&LSEL.sel.size){e.preventDefault();deleteSelected()}});
+  }
+  // --- device column
+  const cD=el('div',{},el('h4',{},'GT-1000 USER',el('button',{class:'ic',style:'opacity:1',title:L('Read list','Ler lista'),onclick:()=>readNames().then(renderLib)},'⟳')));
+  if(!NAMES.some(n=>n!=null))cD.append(el('div',{class:'lempty'},connected()?L('Click ⟳ to read the patch names.','Carrega em ⟳ para ler os nomes dos patches.'):L('Connect the unit to see its patches.','Liga a pedaleira para veres os patches.')));
+  else NAMES.forEach((n,i)=>{const row=el('div',{class:'dp',draggable:'true',title:L('Drop liveset patches here to write them to the unit','Larga aqui patches do liveset para os gravar na pedaleira')},el('span',{class:'no'},patchLabel(i)),el('span',{class:'nm'},n??'…'));
+    row.addEventListener('dragstart',e=>{LDRAG={kind:'dev',idxs:[i]};try{e.dataTransfer.setData('text/plain','dev')}catch(_){}});
+    row.addEventListener('dragover',e=>{if(!LDRAG||LDRAG.kind!=='lib')return;e.preventDefault();clearDropMarks();row.classList.add('ovr')});
+    row.addEventListener('dragleave',()=>row.classList.remove('ovr'));
+    row.addEventListener('drop',e=>{if(!LDRAG||LDRAG.kind!=='lib')return;e.preventDefault();clearDropMarks();const D=LDRAG;LDRAG=null;restoreToDevice(D.idxs,D.set,i)});
+    cD.append(row)});
+  cols.append(cSets,cP,cD);
+  document.addEventListener('dragend',()=>{LDRAG=null;clearDropMarks()},{once:true});
+}
+async function deleteSelected(){const set=curSet();if(!set||!LSEL.sel.size)return;
+  if(!await ask('DELETE PATCH',L('Delete '+LSEL.sel.size+' patch(es) from “'+set.name+'”? This cannot be undone.','Apagar '+LSEL.sel.size+' patch(es) de “'+set.name+'”? Não pode ser desfeito.')))return;
+  [...LSEL.sel].sort((a,b)=>b-a).forEach(i=>set.patches.splice(i,1));LSEL.sel=new Set();saveLib();renderLib()}
+async function openInEditor(p){
+  unpackInto(Uint8Array.from(p.data));enableFile();setView('editor');renderAll();
+  if(connected()){sendAllTemp();status(L('“'+p.name+'” sent to the unit (temporary). Use WRITE to store it.','“'+p.name+'” enviado para a pedaleira (temporário). Usa WRITE para o guardar.'))}
+  else status(L('Opened “','Aberto “')+p.name+'”.');
+}
+function setView(v){VIEW=v;$('#editorView').hidden=v!=='editor';$('#libView').hidden=v!=='lib';$('#fnEditor').classList.toggle('act',v==='editor');$('#fnLib').classList.toggle('act',v==='lib');
+  if(v==='lib'){if(PEDAL&&connected())setBank('user');renderLib()}}
+
+/* ================= MENU: all-data backup ================= */
+async function backupAll(){
+  if(!connected()){status(L('Connect the unit first.','Liga a pedaleira primeiro.'),'warn');return}
+  const o={format:'gt1000-backup',version:1,layout:TOTAL,model:MODEL_KIND,saved:new Date().toISOString(),user:[],pedalboard:null,system:{}};
+  await withBusy(async()=>{startLong();try{
+    for(let i=0;i<250;i++){if(CANCEL)throw new Error(L('Cancelled.','Cancelado.'));status(L('Backing up ','A copiar ')+patchLabel(i)+'… ('+(i+1)+'/250)');
+      const buf=await readFull(ar=>userBase(ar,i),f=>progress((i+f)/252));o.user.push(b64(buf));NAMES[i]=packedName(buf)}
+    if(MODEL_KIND!=='GT-1000CORE'){status('PEDALBOARD…');o.pedalboard=b64(await readFull(ar=>BASES.pedal[ar]))}
+    for(const s of SYS){status(L('System: ','Sistema: ')+s.name);o.system[s.addr]=b64(await rq1(s.addr,s.size))}
+    download('GT-1000-backup-'+o.saved.slice(0,10)+'.gt1000backup.json',new Blob([JSON.stringify(o)],{type:'application/json'}));
+    status(L('Completed.','Concluído.'));
+  }finally{endLong()}});renderList();
+}
+async function restoreAll(f){
+  let o;try{o=JSON.parse(await f.text())}catch(e){status(L('File not recognised.','Ficheiro não reconhecido.'),'warn');return}
+  if(o.format!=='gt1000-backup'||o.layout!==TOTAL){status(/\.alb$/i.test(f.name)?L('Tone Studio .alb files are not supported.','Os ficheiros .alb do Tone Studio não são suportados.'):L('This is not a backup file from this editor.','Isto não é um ficheiro de backup deste editor.'),'warn');return}
+  if(!connected()){status(L('Connect the unit first.','Liga a pedaleira primeiro.'),'warn');return}
+  if(!await ask('ALL DATA RESTORE',L('Overwrite ALL user patches'+(o.pedalboard?', the PEDALBOARD':'')+' and the system settings with this backup ('+o.saved.slice(0,10)+')? This cannot be undone.','Substituir TODOS os patches de utilizador'+(o.pedalboard?', o PEDALBOARD':'')+' e as definições de sistema por este backup ('+o.saved.slice(0,10)+')? Não pode ser desfeito.'),'RESTORE'))return;
+  await withBusy(async()=>{startLong();try{
+    for(let i=0;i<o.user.length&&i<250;i++){if(CANCEL)break;status(L('Restoring ','A restaurar ')+patchLabel(i)+'…');const d=unb64(o.user[i]);await writeFull(ar=>userBase(ar,i),d,f=>progress((i+f)/252));NAMES[i]=packedName(d)}
+    if(!CANCEL&&o.pedalboard&&MODEL_KIND!=='GT-1000CORE')await writeFull(ar=>BASES.pedal[ar],unb64(o.pedalboard));
+    if(!CANCEL)for(const s of SYS){const v=o.system[s.addr];if(!v)continue;if(s.def==='SystemCommon')continue; // never jump patches mid-restore
+      dt1Chunked(s.addr,unb64(v),35)}
+    await sleep(Math.max(0,lastSend-performance.now())+100);
+  }finally{endLong()}});
+  renderList();status(CANCEL?L('Restore cancelled (partially written).','Restauro cancelado (parcialmente gravado).'):L('Completed.','Concluído.'),CANCEL?'warn':'');
+}
+async function openMenu(){
+  const fin=el('input',{type:'file',accept:'.json,.gt1000backup.json,.alb',hidden:''});
+  const row=(title,desc,...btns)=>el('div',{class:'mrow'},el('div',{},el('b',{},title),el('div',{class:'note'},desc)),el('div',{class:'grp'},...btns));
+  const bTo=el('button',{},'TO FILE'),bFrom=el('button',{},'FROM FILE');
+  let act=null;bTo.onclick=()=>{act='to';$('#dlgNo').click()};bFrom.onclick=()=>{act='from';$('#dlgNo').click()};
+  fin.onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)restoreAll(f)};
+  const box=el('div',{class:'menu-list'},
+    row('ALL DATA BACKUP',L('All 250 user patches, PEDALBOARD and system settings, in one file.','Os 250 patches de utilizador, o PEDALBOARD e as definições de sistema, num só ficheiro.'),bTo,bFrom),
+    row('DEVICE',(MODEL_KIND||L('not connected','não ligada'))+(devId!=null?' · device ID '+(devId+1):''),),
+    el('p',{class:'note'},L('Not available: IR Loader and BOSS TONE EXCHANGE (not covered by the public MIDI documentation), .tsl/.alb/.stx files (undocumented formats).','Não disponível: IR Loader e BOSS TONE EXCHANGE (não estão na documentação MIDI pública), ficheiros .tsl/.alb/.stx (formatos não documentados).')),fin);
+  await ask('MENU',box,L('Close','Fechar'));
+  if(act==='to')backupAll();else if(act==='from')fin.click();
 }
 
 /* ================= defaults + demo simulator ================= */
@@ -737,6 +1120,8 @@ class Sim{
   read(a){let v=this.mem.get(a);if(v!==undefined)return v;
     if(a>=A4(0x20,0,0,0)&&a<A4(0x26,0,0,0)){const slot=Math.floor((a-A4(0x20,0,0,0))/16384),rel=(a-A4(0x20,0,0,0))%16384;const area=slot<250?'Patch':slot<500?'Patch2':'Patch3';const i=slot-AREA_IDX[area];
       for(const s of SUBS)if(s.area===area&&rel>=s.off&&rel<s.off+s.size)return this.user(i,s)[rel-s.off]}
+    if(a>=A4(0x28,0,0,0)&&a<A4(0x28,3,0,0)){const ar=['Patch','Patch2','Patch3'][Math.floor((a-A4(0x28,0,0,0))/16384)],rel=(a-A4(0x28,0,0,0))%16384;
+      for(const s of SUBS)if(s.area===ar&&rel>=s.off&&rel<s.off+s.size){const b=this.base[s.key];if(s.name==='common'&&rel<16)return 'PEDALBOARD      '.charCodeAt(rel);return b[rel-s.off]}}
     const sc=SYS.find(x=>x.def==='SystemCommon');if(a>=sc.addr&&a<sc.addr+4)return enc(this.cur,4)[a-sc.addr];
     return 0}
   send(m){setTimeout(()=>this.handle(m),3)}
@@ -762,6 +1147,13 @@ $('#btnDemo').onclick=startDemo;
 $('#btnRead').onclick=()=>readPatch();
 $('#btnNames').onclick=()=>readNames();
 $('#btnWrite').onclick=writeDialog;
+$('#fnEditor').onclick=()=>setView('editor');
+$('#fnLib').onclick=()=>setView('lib');
+$('#btnMenu').onclick=openMenu;
+$('#btnCancel').onclick=()=>{CANCEL=true;status(L('Cancelling…','A cancelar…'))};
+document.querySelectorAll('.ptabs button').forEach(b=>b.onclick=()=>setBank(b.dataset.bank));
+document.addEventListener('keydown',e=>{if(VIEW==='lib'&&(e.key==='Delete')&&LSEL.sel.size&&!/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)&&!$('#dlg').open){e.preventDefault();deleteSelected()}});
+loadLib();
 $('#btnSave').onclick=saveJson;
 $('#btnSyx').onclick=exportSyx;
 $('#btnOpen').onclick=()=>$('#file').click();
@@ -776,7 +1168,7 @@ $('#langSel').onchange=e=>{try{localStorage.setItem('gt1000-lang',e.target.value
   const u=new URL(location.href);u.searchParams.set('lang',e.target.value);location.replace(u.href)};
 renderPanel();
 initMidi();
-window.__gt={DATA,SUBS,SUBN,DEFS,SYS,getView,dec,enc,rq1,checksum,A4,userBase,subAddr,sim:()=>sim,names:NAMES};
+window.__gt={DATA,SUBS,SUBN,DEFS,SYS,getView,dec,enc,rq1,checksum,A4,userBase,subAddr,sim:()=>sim,names:NAMES,LIB,TOTAL,packData,BASES,pedal:()=>PEDAL};
 </script>
 </body>
 </html>
