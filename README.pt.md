@@ -75,9 +75,11 @@ Os pacotes ficam em `release/`. Para o `.rpm` é preciso o `rpmbuild` (pacote `r
 
 ### Publicar uma versão
 
+Cada push para `main` compila todos os pacotes e atualiza automaticamente a release **v&lt;versão&gt;** (a versão do `package.json`). Para publicar uma versão nova:
+
 ```sh
-npm version 0.2.0           # atualiza package.json e cria a tag v0.2.0
-git push --follow-tags      # o GitHub Actions constrói e publica a Release
+npm version 0.2.0 --no-git-tag-version   # muda a versão no package.json
+git commit -am "Release 0.2.0" && git push
 ```
 
 Lembra-te de atualizar também `pkgver` em `packaging/arch/PKGBUILD`.

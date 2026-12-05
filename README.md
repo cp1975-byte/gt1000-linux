@@ -75,9 +75,11 @@ Packages end up in `release/`. The `.rpm` needs `rpmbuild` (package `rpm-build` 
 
 ### Publishing a release
 
+Every push to `main` builds all packages and updates the release **v&lt;version&gt;** (the version in `package.json`) automatically. To publish a new version:
+
 ```sh
-npm version 0.2.0           # bumps package.json and creates tag v0.2.0
-git push --follow-tags      # GitHub Actions builds and publishes the release
+npm version 0.2.0 --no-git-tag-version   # bump the version in package.json
+git commit -am "Release 0.2.0" && git push
 ```
 
 Remember to bump `pkgver` in `packaging/arch/PKGBUILD` too.
