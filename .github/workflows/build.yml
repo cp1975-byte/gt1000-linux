@@ -112,6 +112,35 @@ jobs:
         with:
           files: release/*.rpm
 
+  windows:
+    needs: test
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install --no-audit --no-fund
+      - name: Build Windows installer and portable exe
+        shell: bash
+        run: |
+          node scripts/build-html.mjs
+          if ! npx electron-builder --win --publish never > build-win.log 2>&1; then
+            grep -iE "error|failed|not found|cannot" build-win.log | tail -n 30 | sed 's/%/%25/g' | while IFS= read -r l; do echo "::error title=windows::$l"; done
+            cat build-win.log; exit 1
+          fi
+          cat build-win.log
+          ls -la release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gt1000-editor-windows
+          path: release/*.exe
+      - name: Publish release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: release/*.exe
+
   arch:
     needs: test
     runs-on: ubuntu-latest

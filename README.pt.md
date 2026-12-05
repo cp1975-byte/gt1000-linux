@@ -2,7 +2,7 @@
 
 🇬🇧 [English](README.md) · 🇵🇹 Português
 
-Editor livre e open-source para **BOSS GT-1000 / GT-1000CORE**, feito para Linux. Lê, edita e grava patches por MIDI SysEx, usando o mapa de endereços do documento oficial *MIDI Implementation* (GT-1000 v4.01 / GT-1000CORE v2.01).
+Editor livre e open-source para **BOSS GT-1000 / GT-1000CORE**, feito para Linux e também disponível para Windows. Lê, edita e grava patches por MIDI SysEx, usando o mapa de endereços do documento oficial *MIDI Implementation* (GT-1000 v4.01 / GT-1000CORE v2.01).
 
 > Projeto independente. Não é o BOSS Tone Studio e não tem ligação à BOSS/Roland. "BOSS" e "GT-1000" são marcas dos respetivos donos e só aparecem aqui para indicar compatibilidade.
 
@@ -33,9 +33,13 @@ Os pacotes ficam em [Releases](../../releases), gerados pelo GitHub Actions:
 | Arch (nativo, usa o `electron` do sistema) | `packaging/arch/PKGBUILD` | `make arch` |
 | Qualquer distribuição | `.AppImage` | `chmod +x *.AppImage && ./gt1000-editor-*.AppImage` |
 | Qualquer distribuição | `.tar.gz` | extrair e correr `./gt1000-editor` |
+| Windows 10/11 | `…-setup-x64.exe` (ou `arm64`) | correr o instalador |
+| Windows 10/11 | `…-portable-x64.exe` | correr diretamente, sem instalar |
 | Sem instalar nada | `gt1000-editor.html` | abrir no Chromium ou no Chrome |
 
-Há pacotes para x64 e arm64; o `.pacman` é só x64.
+Há pacotes para x64 e arm64; o `.pacman` e o `.exe` portátil são só x64.
+
+**Notas para Windows:** instala primeiro o *GT-1000 Driver* oficial da página de suporte da BOSS. O `.exe` não tem assinatura digital, por isso o SmartScreen pode mostrar “O Windows protegeu o seu PC” — carrega em *Mais informações* → *Executar mesmo assim*. Fecha o BOSS Tone Studio antes de ligar: no Windows, só um programa de cada vez pode usar a porta MIDI da pedaleira.
 
 ## Ligar a pedaleira
 
@@ -63,6 +67,7 @@ git clone https://github.com/cp1975-byte/gt1000-linux && cd gt1000-linux
 make test          # gera dist/gt1000-editor.html e verifica o mapa de parâmetros
 make run           # abre a app (Electron)
 make deb           # ou: make rpm | make pacman | make appimage | make packages (todos)
+make win           # instalador e .exe portátil para Windows (correr no Windows)
 make arch          # pacote nativo Arch via makepkg
 ```
 
